@@ -1,7 +1,7 @@
 # Univarirate-EDA
 
-Common 12-mark answer – Univariate EDA
-:::writing{variant="document" id="83519"}
+### Common 12-mark answer – Univariate EDA
+
 # Univariate Exploratory Data Analysis (EDA) – Common Answer
 
 ### 1. Introduction and Objective
