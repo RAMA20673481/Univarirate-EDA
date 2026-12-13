@@ -71,6 +71,8 @@ Scaling converts numerical values into a fixed range, usually between 0 and 1.
 
 
 **Min-Max Scaling Formula:**
+
+
 X' = (X − Xmin) / (Xmax − Xmin)
 Example:
 Minimum = 30,000
@@ -78,6 +80,8 @@ Maximum = 90,000
 Salary = 60,000
 Scaled Value = (60,000 − 30,000) / (90,000 − 30,000)
 Scaled Value = 0.5
+
+
 **Uses:**
 - Brings values into a common range.
 - Prevents large values from dominating.
