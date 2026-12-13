@@ -6,6 +6,7 @@ Univariate Analysis is the process of analyzing **one variable at a time** to un
 its characteristics, distribution, central tendency, variability and outliers.
 It helps identify patterns, unusual values and data quality problems. It is useful in
 business, education, healthcare and financial analysis.
+
 ## Step 1: Data Collection
 First, collect the required dataset from the appropriate source.
 Examples:
@@ -16,6 +17,8 @@ Examples:
 Select one numerical variable for univariate analysis.
 ## Step 2: Data Preprocessing
 Data preprocessing is performed to make the dataset clean and reliable.
+
+
 **a) Handle Missing Values**
 Replace missing values using the median or remove incomplete records.
 Example:
@@ -23,18 +26,25 @@ Salary = 35000, 42000, NULL, 60000
 After replacing the missing value:
 Salary = 35000, 42000, 40000, 60000
 The median is preferred when data contains outliers.
+
+
 **b) Remove Duplicate Records**
 Remove repeated records to avoid incorrect statistical results.
+
+
 **c) Detect Outliers**
 Outliers are unusually high or low values in a dataset.
 Example:
 35000, 38000, 40000, 42000, 250000
 Here, ₹2,50,000 may be an outlier.
 Outliers can be detected using the **Box Plot and IQR method**.
+
 **d) Verify Data Types**
 Ensure that the selected variable is stored in numerical format.
 ## Step 3: Descriptive Statistics
 Descriptive statistics summarize the important characteristics of the data.
+
+
 **A. Measures of Central Tendency**
 1. **Mean:** Average of all values.
 2. **Median:** Middle value after arranging the data.
@@ -44,25 +54,35 @@ Data = 10, 20, 30, 40, 50
 Mean = 30
 Median = 30
 Mode = No repeated value.
+
+
 **B. Measures of Dispersion**
 1. **Range:** Difference between maximum and minimum values.
 2. **Variance:** Measures the average squared deviation from the mean.
 3. **Standard Deviation:** Measures how far values are spread around the mean.
 4. **Interquartile Range (IQR):** Measures the spread of the middle 50% of data.
-Formula:
+
+
+**Formula:**
 Range = Maximum − Minimum
 IQR = Q3 − Q1
 These measures help understand the variability of the dataset.
 ## Step 4: Graphical Visualization
 Graphs help understand the distribution and identify unusual values.
+
+
 **a) Histogram**
 - Shows the frequency distribution of numerical data.
 - Identifies the common value ranges.
 - Helps detect skewness.
+
+
 **b) Box Plot**
 - Displays median and quartiles.
 - Identifies outliers.
 - Shows the spread of data.
+
+  
 **c) Density Plot**
 - Shows the smooth distribution of numerical values.
 - Helps understand whether the distribution is normal or skewed.
@@ -90,7 +110,10 @@ Scaled Value = 0.5
 ## Step 6: Standardization
 Standardization transforms data so that its **mean becomes 0 and standard deviation
 becomes 1**.
-Formula:
+
+
+**Formula:**
+
 Z = (X − μ) / σ
 Where:
 - X = Individual value
