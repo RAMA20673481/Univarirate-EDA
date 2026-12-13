@@ -153,7 +153,7 @@ Where:
 - μ = Mean
 - σ = Standard deviation
 
-Example:
+**Example:**
 
 Value = 80
 
