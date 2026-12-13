@@ -1,226 +1,195 @@
-# Univarirate-EDA
+# Univariate Exploratory Data Analysis (EDA)
 
-### Common 12-mark answer – Univariate EDA
+## **Introduction**
 
-# Univariate Exploratory Data Analysis (EDA) – Common Answer
+Univariate Analysis is the process of analyzing **one variable at a time** to understand its characteristics, distribution, central tendency, variability and outliers.
 
-### 1. Introduction and Objective
+It helps identify patterns, unusual values and data quality problems. It is useful in business, education, healthcare and financial analysis.
 
-**Univariate Analysis** means analyzing **one variable at a time** to understand its distribution, average and variation.
+## **Step 1: Data Collection**
 
-It is used in different fields:
-- Education – Student Marks
-- Banking – Customer Income
-- E-commerce – Sales Amount
-- Human Resources – Employee Salary
+First, collect the required dataset from the appropriate source.
 
-**Objectives:**
-- Understand data distribution.
-- Identify missing values and outliers.
-- Measure average and variation.
-- Find patterns and support better decisions.
+Examples:
+- Employee dataset – Salary
+- E-commerce dataset – Purchase Amount
+- Educational dataset – Student Marks
+- Financial dataset – Annual Income
 
-### 2. Data Collection and Preprocessing
+Select one numerical variable for univariate analysis.
 
-First, collect the required dataset and select the important numerical variable.
+## **Step 2: Data Preprocessing**
 
-**Preprocessing steps:**
-- Import data using `read_csv()`.
-- Check missing values using `isnull()`.
-- Handle missing values using `fillna()`.
-- Remove duplicates using `drop_duplicates()`.
-- Convert values into the correct numerical format.
+Data preprocessing is performed to make the dataset clean and reliable.
 
-**Python Code:**
-```python
-import pandas as pd
+**A) Handle Missing Values**
 
-df = pd.read_csv("data.csv")
+Replace missing values using the median or remove incomplete records.
 
-print(df.isnull().sum())
+Example:
 
-df.drop_duplicates(inplace=True)
+Salary = 35000, 42000, NULL, 60000
 
-df["Value"] = df["Value"].fillna(
-    df["Value"].median()
-)
-```
+After replacing the missing value:
 
-**Justification:** Preprocessing improves data quality and makes the analysis more accurate.
+Salary = 35000, 42000, 40000, 60000
 
-### 3. Numerical Summaries
+**Reason:** The median is preferred when data contains outliers.
 
-Numerical summaries help understand the data using statistical measures.
+**B) Remove Duplicate Records**
 
-**Important measures:**
-- **Mean:** Average value.
-- **Median:** Middle value.
-- **Mode:** Most repeated value.
-- **Range:** Difference between maximum and minimum.
-- **Standard Deviation:** Measures data variation.
-- **IQR:** Measures the spread of the middle 50% of values.
+Remove repeated records to avoid incorrect statistical results.
 
-**Python Code:**
-```python
-print(df["Value"].describe())
-print("Mean:", df["Value"].mean())
-print("Median:", df["Value"].median())
-print("Mode:", df["Value"].mode())
-print("IQR:", df["Value"].quantile(0.75) -
-      df["Value"].quantile(0.25))
-```
+**C) Detect Outliers**
 
-**Justification:** These measures help understand the average, spread and distribution of the data. Median and IQR are especially useful when outliers are present.
+Outliers are unusually high or low values in a dataset.
 
-### 4. Graphical Visualization
+Example:
 
-Graphs help understand data patterns easily.
+35000, 38000, 40000, 42000, 250000
 
-**Important visualizations:**
+Here, ₹2,50,000 may be an outlier.
 
-- **Histogram:** Shows the frequency and distribution of values.
-- **Box Plot:** Shows median, quartiles and outliers.
-- **Density Plot:** Shows the shape of the data distribution.
+Outliers can be detected using the **Box Plot and IQR method**.
 
-**Python Code:**
-```python
-import matplotlib.pyplot as plt
-import seaborn as sns
+**D) Verify Data Types**
 
-plt.hist(df["Value"], bins=10)
-plt.show()
+Ensure that the selected variable is stored in numerical format.
 
-sns.boxplot(x=df["Value"])
-plt.show()
+## **Step 3: Descriptive Statistics**
 
-sns.kdeplot(df["Value"])
-plt.show()
-```
+Descriptive statistics summarize the important characteristics of the data.
 
-**Justification:** Graphs make it easier to identify patterns, skewness, data spread and extreme values.
+**A) Measures of Central Tendency**
 
-### 5. Outlier Detection
+1. **Mean:** Average of all values.
+2. **Median:** Middle value after arranging the data.
+3. **Mode:** Most frequently occurring value.
 
-**Outliers** are unusually high or low values compared with other observations.
+Example:
 
-The **IQR method** is used to identify outliers.
+Data = 10, 20, 30, 40, 50
 
-- Q1 = First Quartile
-- Q3 = Third Quartile
-- IQR = Q3 − Q1
-- Lower Limit = Q1 − 1.5 × IQR
-- Upper Limit = Q3 + 1.5 × IQR
+Mean = 30
 
-Values outside these limits are considered potential outliers.
+Median = 30
 
-**Python Code:**
-```python
-Q1 = df["Value"].quantile(0.25)
-Q3 = df["Value"].quantile(0.75)
+Mode = No repeated value.
 
-IQR = Q3 - Q1
+**B) Measures of Dispersion**
 
-lower = Q1 - 1.5 * IQR
-upper = Q3 + 1.5 * IQR
+1. **Range:** Difference between maximum and minimum values.
+2. **Variance:** Measures the average squared deviation from the mean.
+3. **Standard Deviation:** Measures how far values are spread around the mean.
+4. **Interquartile Range (IQR):** Measures the spread of the middle 50% of data.
 
-outliers = df[
-    (df["Value"] < lower) |
-    (df["Value"] > upper)
-]
+**Formulas:**
 
-print(outliers)
-```
+Range = Maximum − Minimum
 
-**Justification:** Outlier detection helps identify unusual values. Genuine outliers should not be removed without proper investigation.
+IQR = Q3 − Q1
 
-### 6. Scaling and Standardization
+These measures help understand the variability of the dataset.
 
-**A. Scaling**
-- Converts values into a common range, usually 0 to 1.
-- Uses `MinMaxScaler()`.
-- Useful for preparing data for machine learning.
+## **Step 4: Graphical Visualization**
 
-```python
-from sklearn.preprocessing import MinMaxScaler
+Graphs help understand the distribution and identify unusual values.
 
-scaler = MinMaxScaler()
+**A) Histogram**
 
-df["Scaled_Value"] = scaler.fit_transform(
-    df[["Value"]]
-)
-```
+- Shows the frequency distribution of numerical data.
+- Identifies the common value ranges.
+- Helps detect skewness.
 
-**B. Standardization**
-- Converts values into a scale with mean 0 and standard deviation 1.
-- Uses `StandardScaler()`.
-- Helps compare values based on their distance from the average.
+**B) Box Plot**
 
-```python
-from sklearn.preprocessing import StandardScaler
+- Displays median and quartiles.
+- Identifies outliers.
+- Shows the spread of data.
 
-scaler = StandardScaler()
+**C) Density Plot**
 
-df["Standard_Value"] = scaler.fit_transform(
-    df[["Value"]]
-)
-```
+- Shows the smooth distribution of numerical values.
+- Helps understand whether the distribution is normal or skewed.
 
-**Justification:** Scaling and standardization bring numerical data to comparable scales. However, extreme outliers can affect both methods.
+## **Step 5: Scaling**
 
-### 7. Interpretation and Decision-Making
+Scaling converts numerical values into a fixed range, usually between 0 and 1.
 
-After analysis, interpret the results:
+**Min-Max Scaling Formula:**
 
-- **High Mean:** Indicates a higher average value.
-- **Mean greater than Median:** May indicate right-skewed data.
-- **High Standard Deviation:** Indicates greater variation.
-- **Box Plot:** Helps identify outliers.
-- **Histogram:** Shows the distribution pattern.
-- **High IQR:** Indicates greater spread in the middle 50% of values.
+X' = (X − Xmin) / (Xmax − Xmin)
 
-**Inequality Measure (when required):**
+Example:
 
-The **Gini Coefficient** measures inequality in a distribution. A higher Gini value indicates greater inequality. It is particularly useful for income and purchasing distribution analysis.
+Minimum = 30,000
 
-**Applications:**
-- Education: Identify students who need additional support.
-- Banking: Understand customer income and design suitable financial products.
-- E-commerce: Identify customer purchasing patterns.
-- HR: Understand salary differences and improve salary planning.
+Maximum = 90,000
 
-### Conclusion
+Salary = 60,000
 
-Univariate EDA provides a systematic way to analyze data using **preprocessing, numerical summaries, graphical visualization, outlier detection, scaling and standardization**. It helps identify patterns, variations and unusual values, supporting better decision-making.
-:::What is common and what should you change?
-Topic	Common in the answers?	What to write
-Introduction and objectives	Yes	Definition and purpose of Univariate EDA
-Data preprocessing	Yes	Missing values, duplicates and data cleaning
-Numerical summaries	Yes	Mean, Median, Mode, SD, Range and IQR
-Graphical visualization	Yes	Histogram, Box Plot and Density Plot
-Outlier detection	Important	IQR method and Box Plot
-Scaling	When asked	MinMaxScaler
-Standardization	When asked	StandardScaler
-Inequality	Special requirement	Gini Coefficient, quartiles and percentiles
-Interpretation	Yes	Explain results according to the dataset
+Scaled Value = (60,000 − 30,000) / (90,000 − 30,000)
 
+Scaled Value = 0.5
 
-How to adapt the common answer to each question
-Dataset mentioned	Replace Value with	Add this interpretation
-Employee dataset	Salary	Salary differences and compensation planning
-Financial dataset	Customer Income	Income inequality and financial products
-E-commerce dataset	Purchase Amount	Customer spending patterns and inequality
-Educational dataset	Marks	Student performance and additional coaching
+**Uses:**
+- Brings values into a common range.
+- Prevents large values from dominating.
+- Improves distance-based algorithms such as KNN and K-Means.
 
+## **Step 6: Standardization**
 
-Important exam strategy: Prepare the seven sections in the common answer. In the exam, read the question carefully and give extra importance to the special requirement:
-- If it mentions outliers → Explain IQR and Box Plot.
-- If it mentions inequality → Explain Gini Coefficient.
-- If it mentions scaling and standardization → Include both methods and code.
-- If it mentions decision-making → Give examples related to the dataset.
-(Best preparation strategy) Learn this one common structure, then change the dataset name, variable name and final applications according to the question. This will help you write a relevant answer rather than copying unrelated content.
+Standardization transforms data so that its **mean becomes 0 and standard deviation becomes 1**.
 
-One important note: I can identify the shared Univariate EDA structure from our previous answers, but I don't have the exact full wording of all five numbered questions visible now. If you share those five questions together, I can verify the overlap question by question and make sure no important requirement is missed.
+**Formula:**
 
-Memory trick: I → P → N → G → O → S → I
+Z = (X − μ) / σ
 
-Introduction → Preprocessing → Numerical → Graphs → Outliers → Scaling → Interpretation.
+Where:
+
+- X = Individual value
+- μ = Mean
+- σ = Standard deviation
+
+Example:
+
+Value = 80
+
+Mean = 70
+
+Standard Deviation = 10
+
+Z = (80 − 70) / 10 = 1
+
+Therefore, the value is one standard deviation above the mean.
+
+**Uses:**
+- Brings data to a common scale.
+- Helps compare numerical values.
+- Useful in machine learning algorithms such as Logistic Regression, SVM and PCA.
+
+## **Step 7: Interpretation of Results**
+
+After completing the analysis:
+
+- The histogram shows the distribution of the selected variable.
+- The median represents the typical value, especially when outliers exist.
+- The box plot identifies unusually high or low values.
+- Standard deviation indicates the variation in the dataset.
+- Scaling prepares data for machine learning algorithms.
+- Standardization helps compare numerical variables.
+- The results support better decision-making.
+
+## **Step 8: Advantages of Univariate Analysis**
+
+- Understands the distribution of data.
+- Identifies missing values and outliers.
+- Summarizes data using statistical measures.
+- Measures variability in the dataset.
+- Improves data quality before modelling.
+- Supports better decision-making.
+
+## **Conclusion**
+
+Univariate Exploratory Data Analysis provides a clear understanding of a single variable through data preprocessing, descriptive statistics, graphical visualization, scaling and standardization. It helps identify data patterns, detect outliers, measure variability and prepare clean data for further analysis. Therefore, it supports accurate interpretation and effective decision-making.
+:::
