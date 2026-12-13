@@ -1,7 +1,5 @@
-Common 12-mark answer for all five questions
-Use this as your main answer. Replace the dataset and selected variable according to the
-question.
-:::writing{variant="document" id="64182"}
+## Common 12-mark answer for all five questions
+
 # Univariate Exploratory Data Analysis (EDA)
 ## Introduction
 Univariate Analysis is the process of analyzing **one variable at a time** to understand
@@ -70,6 +68,8 @@ Graphs help understand the distribution and identify unusual values.
 - Helps understand whether the distribution is normal or skewed.
 ## Step 5: Scaling
 Scaling converts numerical values into a fixed range, usually between 0 and 1.
+
+
 **Min-Max Scaling Formula:**
 X' = (X − Xmin) / (Xmax − Xmin)
 Example:
@@ -82,6 +82,7 @@ Scaled Value = 0.5
 - Brings values into a common range.
 - Prevents large values from dominating.
 - Improves distance-based algorithms such as KNN and K-Means.
+
 ## Step 6: Standardization
 Standardization transforms data so that its **mean becomes 0 and standard deviation
 becomes 1**.
@@ -97,10 +98,12 @@ Mean = 70
 Standard Deviation = 10
 Z = (80 − 70) / 10 = 1
 Therefore, the value is one standard deviation above the mean.
+
 **Uses:**
 - Brings data to a common scale.
 - Helps compare numerical values.
 - Useful in machine learning algorithms such as Logistic Regression, SVM and PCA.
+
 ## Step 7: Interpretation of Results
 After completing the analysis:
 - The histogram shows the distribution of the selected variable.
