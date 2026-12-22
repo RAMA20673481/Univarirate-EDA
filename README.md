@@ -1,743 +1,986 @@
-# UNIT I – PART C
+# UNIT II – PART C
 ## Programming Mobile Devices (19AI540) – Questions and Answers
 
-**Exam-friendly notes:** Simple and shortened answers with important keywords, steps, examples, and essential code snippets. Prepared from the Unit I Part C section of the uploaded Programming Mobile Devices answer key.
+**Exam-friendly notes:** Simple explanations, highlighted keywords, important steps, and short code snippets based on the uploaded Unit II question bank and answer key. These notes retain the main points needed for university exams.
 
 ---
 
-## Q1. Explain in detail about the components of the Room Persistence Library.
+## Q1. Explain the architecture of HTTP communication in Android. Discuss HTTP GET and HTTP POST requests with suitable examples.
 
 ### Answer
-**Room Persistence Library** is part of Android Jetpack. It provides an easy layer over **SQLite** to store and manage data. It reduces extra code and checks SQL queries during compilation.
+**HTTP (HyperText Transfer Protocol)** is used by Android applications to communicate with web servers through the Internet. It helps an app send and receive data.
 
-### Three main components
+### HTTP Architecture / Working
+1. User performs an action in the Android application.
+2. App sends an **HTTP request** to the server.
+3. Server processes the request.
+4. Server accesses the database if needed.
+5. Server sends an **HTTP response**, usually JSON or XML.
+6. App receives and displays the response.
 
-1. **Entity (`@Entity`)**
-   - Represents a database **table**.
-   - Each object represents one row.
-   - `@PrimaryKey` identifies each row uniquely.
-   - `@ColumnInfo` changes a column name.
-   - `@Ignore` prevents a field from being stored.
+**Flow:** Android App → HTTP Request → Web Server → Database → HTTP Response → Android App
 
-2. **Data Access Object – DAO (`@Dao`)**
-   - Contains methods to access the database.
-   - `@Insert` – adds records.
-   - `@Update` – modifies records.
-   - `@Delete` – removes records.
-   - `@Query` – performs SQL queries.
+### 1. HTTP GET Request
+**GET** is used to retrieve data from a server without changing server data.
 
-3. **Database (`@Database`)**
-   - Main access point to the database.
-   - Must be an abstract class extending `RoomDatabase`.
-   - Specifies entities and database version.
-   - Provides DAO objects.
-   - Created using `Room.databaseBuilder()`.
+**Features:**
+- Retrieves data.
+- Parameters are included in the URL.
+- Generally safe and idempotent.
+- URL length is limited.
+- Not suitable for sensitive information because URL data may be visible.
 
-### How they work
-1. The application gets a DAO from the Database class.
-2. DAO methods perform database operations.
-3. Room converts database rows into Entity objects.
+**Example URL:** `https://example.com/api/student?id=101`
 
-**Key points:** Room, SQLite, Entity, DAO, Database, `@Insert`, `@Update`, `@Delete`, `@Query`.
-
----
-
-## Q2. Explain SQLite Database architecture. Describe SQLiteOpenHelper, Database Contract, Cursor, and ContentValues with suitable examples.
-
-### Answer
-**SQLite** is a lightweight, serverless, local relational database used in Android. It stores data in **tables** and supports CRUD operations.
-
-### Working / Architecture
-- Application communicates with SQLite through `SQLiteOpenHelper`.
-- **Database Contract** defines table and column names.
-- **ContentValues** stores values before insert or update.
-- **Cursor** reads query results.
-- **SQLiteDatabase** performs database operations.
-
-### 1. SQLiteOpenHelper
-It manages database creation and version control.
-
-**Important methods:**
-- `onCreate()` – creates the database tables.
-- `onUpgrade()` – upgrades the database when its version changes.
-- `getReadableDatabase()` – opens a readable database.
-- `getWritableDatabase()` – opens a writable database.
-
-**Example:**
 ```java
-public class DBHelper extends SQLiteOpenHelper {
-    public DBHelper(Context context) {
-        super(context, "StudentDB", null, 1);
-    }
+URL url = new URL(
+    "https://example.com/api/student?id=101");
 
-    @Override
-    public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE Student(" +
-                   "id INTEGER PRIMARY KEY, name TEXT)");
-    }
+HttpURLConnection connection =
+    (HttpURLConnection) url.openConnection();
 
-    @Override
-    public void onUpgrade(SQLiteDatabase db,
-                          int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS Student");
-        onCreate(db);
-    }
+connection.setRequestMethod("GET");
+```
+
+**Uses:** Fetch student details, weather information, product lists, and search results.
+
+### 2. HTTP POST Request
+**POST** is used to send data from the app to the server. It is commonly used to create records.
+
+**Features:**
+- Sends data in the request body.
+- Suitable for larger data.
+- Used for form submission and inserting records.
+- HTTPS should be used to protect sensitive data; POST alone does not provide encryption.
+
+```java
+URL url = new URL(
+    "https://example.com/api/student");
+
+HttpURLConnection connection =
+    (HttpURLConnection) url.openConnection();
+
+connection.setRequestMethod("POST");
+connection.setDoOutput(true);
+
+OutputStream os = connection.getOutputStream();
+os.write("name=Rahul&age=20".getBytes());
+os.close();
+```
+
+**Uses:** User registration, login form submission, uploading forms, and saving student records.
+
+### GET vs POST
+
+| GET | POST |
+|---|---|
+| Retrieves data | Sends data |
+| Data is in URL | Data is in request body |
+| Used for reading | Commonly used for creating/submitting |
+| URL length is limited | Suitable for larger request data |
+
+**Conclusion:** HTTP GET retrieves information, while HTTP POST sends information to the server.
+
+---
+
+## Q2. Describe the process of consuming HTTP services in Android applications. Explain the steps involved in sending and receiving data from a web server.
+
+### Answer
+**Consuming HTTP services** means communicating with a remote web server or REST API to send and receive data. The response is commonly in **JSON or XML** format.
+
+### Steps
+
+1. **Obtain Internet Permission**
+   Add permission in `AndroidManifest.xml`.
+
+```xml
+<uses-permission
+    android:name="android.permission.INTERNET"/>
+```
+
+2. **Create the HTTP Request**
+
+```java
+URL url = new URL(
+    "https://example.com/api/students");
+
+HttpURLConnection connection =
+    (HttpURLConnection) url.openConnection();
+```
+
+3. **Select Request Method**
+   - GET – retrieve data.
+   - POST – send new data.
+   - PUT – update data.
+   - DELETE – remove data.
+
+```java
+connection.setRequestMethod("GET");
+```
+
+4. **Send Data (POST)**
+
+```java
+connection.setRequestMethod("POST");
+connection.setDoOutput(true);
+
+OutputStream os = connection.getOutputStream();
+os.write("name=Rahul&age=20".getBytes());
+os.close();
+```
+
+5. **Connect to Server**
+
+```java
+connection.connect();
+```
+
+6. **Receive Server Response**
+
+```java
+InputStream input = connection.getInputStream();
+```
+
+7. **Read the Response**
+
+```java
+BufferedReader reader = new BufferedReader(
+    new InputStreamReader(input));
+
+String line;
+while ((line = reader.readLine()) != null) {
+    System.out.println(line);
 }
 ```
 
-### 2. Database Contract
-A Contract class stores **table names and column names as constants**. It avoids spelling mistakes and makes code easy to maintain.
+8. **Parse the Response**
+   Convert received JSON or XML data into usable application data.
 
-```java
-public class StudentContract {
-    public static class StudentEntry {
-        public static final String TABLE_NAME = "Student";
-        public static final String COLUMN_ID = "id";
-        public static final String COLUMN_NAME = "name";
-    }
+Example JSON:
+```json
+{
+  "id": 101,
+  "name": "Rahul",
+  "age": 20
 }
 ```
 
-### 3. Cursor
-A **Cursor** reads and moves through records returned by an SQLite query.
+9. **Handle Exceptions**
+   Common exceptions:
+   - `IOException`
+   - `MalformedURLException`
+   - `SocketTimeoutException`
+   - `UnknownHostException`
 
-Important methods: `moveToFirst()`, `moveToNext()`, `getString()`, `getInt()`, `close()`.
-
-```java
-Cursor cursor = db.rawQuery(
-    "SELECT * FROM Student", null);
-
-while (cursor.moveToNext()) {
-    String name = cursor.getString(1);
-}
-cursor.close();
-```
-
-### 4. ContentValues
-**ContentValues** stores data as key-value pairs. It is used for inserting and updating records.
+10. **Close Connection**
 
 ```java
-ContentValues values = new ContentValues();
-values.put("name", "Rahul");
-values.put("age", 20);
-
-db.insert("Student", null, values);
+reader.close();
+connection.disconnect();
 ```
 
-**Key points:** SQLiteOpenHelper – database creation/version; Contract – names; Cursor – read results; ContentValues – insert/update values.
+**Conclusion:** HTTP services allow Android apps to exchange data with web servers. Network operations should run on a background thread, not the main UI thread.
+
+**Key points:** Internet permission, URL, HttpURLConnection, GET/POST, response, JSON/XML, exception handling, disconnect.
 
 ---
 
-## Q3. Discuss SQL Injection attacks in SQLite databases. Explain techniques to prevent SQL Injection with examples.
+## Q3. Explain Interprocess Communication (IPC) in Android. Describe how a client application communicates with a service using IPC.
 
 ### Answer
-**SQL Injection** is an attack in which a person enters harmful SQL statements through user input. It may allow unauthorized access, modification, or deletion of database information.
+**IPC (Interprocess Communication)** allows different Android applications or processes to communicate and exchange data. Android apps run in separate processes, so IPC is needed to share services and information.
 
-### Vulnerable query
-Directly joining user input with an SQL query is unsafe.
+### Features of IPC
+- Communication between different applications.
+- Sharing data and services.
+- Uses the **Binder framework**.
+- Supports synchronous and asynchronous communication.
+- Improves code reuse and modularity.
 
-```java
-String query = "SELECT * FROM User WHERE username='" +
-    username + "' AND password='" + password + "'";
+### Client–Service Communication Steps
 
-Cursor cursor = db.rawQuery(query, null);
-```
-
-An attacker may enter SQL conditions such as `' OR '1'='1` to make a condition always true.
-
-### Effects of SQL Injection
-- Unauthorized access to data.
-- Bypasses user authentication.
-- Modifies or deletes records.
-- Exposes sensitive information.
-- Damages database integrity.
-
-### Prevention techniques
-
-1. **Use Parameterized Queries:** Keep user input separate from SQL commands.
-```java
-Cursor cursor = db.query(
-    "User", null,
-    "username=? AND password=?",
-    new String[]{username, password},
-    null, null, null);
-```
-
-2. **Validate User Input:**
-   - Accept only valid characters.
-   - Check input length.
-   - Reject unexpected input.
-
-3. **Use Prepared Statements:**
-   - Prepare the SQL query first.
-   - Bind user values separately.
-   - Helps prevent SQL Injection.
-
-4. **Restrict User Privileges:**
-   - Give the application only the required database access.
-   - Protect sensitive tables.
-
-**Conclusion:** Use parameterized queries, input validation, and restricted access to protect SQLite databases.
-
-**Key points:** SQL Injection, malicious input, unauthorized access, parameterized query, validation, prepared statements.
-
----
-
-## Q4. Explain CRUD operations in SQLite. Illustrate Insert, Update, Delete, and Query operations with code snippets.
-
-### Answer
-**CRUD** means **Create, Read, Update, and Delete**. These are the four basic operations used to manage database records in Android SQLite.
-
-| Operation | Purpose | SQLite method |
-|---|---|---|
-| Create | Add a new record | `insert()` |
-| Read | Retrieve records | `query()` / `rawQuery()` |
-| Update | Modify a record | `update()` |
-| Delete | Remove a record | `delete()` |
-
-### 1. Create – Insert
-Adds a new record. `ContentValues` stores the column values.
+**Step 1: Create a Service**
 
 ```java
-ContentValues values = new ContentValues();
-values.put("name", "Rahul");
-values.put("age", 20);
+public class MyService extends Service {
 
-db.insert("Student", null, values);
-```
+    private final IBinder binder = new LocalBinder();
 
-### 2. Read – Query
-Retrieves records. A **Cursor** reads the result.
-
-```java
-Cursor cursor = db.query(
-    "Student", null, null, null,
-    null, null, null);
-
-while (cursor.moveToNext()) {
-    String name = cursor.getString(1);
-}
-cursor.close();
-```
-
-### 3. Update
-Changes an existing record based on a condition.
-
-```java
-ContentValues values = new ContentValues();
-values.put("age", 22);
-
-db.update("Student", values,
-          "id=?", new String[]{"1"});
-```
-
-### 4. Delete
-Removes a record based on a condition.
-
-```java
-db.delete("Student", "id=?",
-          new String[]{"1"});
-```
-
-**Conclusion:** SQLite uses `insert()`, `query()`, `update()`, and `delete()` to perform CRUD operations.
-
-**Key points:** CRUD, ContentValues, Cursor, SQLiteDatabase.
-
----
-
-## Q5. Describe the process of integrating Firebase Realtime Database into an Android application. Explain the configuration steps.
-
-### Answer
-**Firebase Realtime Database** is a cloud-hosted **NoSQL database** from Google. It stores data in a **JSON tree** and synchronizes data across connected devices in real time.
-
-### Steps to integrate Firebase
-
-1. **Create a Firebase Project**
-   - Open Firebase Console.
-   - Click Create Project.
-   - Enter the project name and complete setup.
-
-2. **Register Android Application**
-   - Select Add App → Android.
-   - Enter the Android application's package name.
-   - Register the app.
-
-3. **Download Configuration File**
-   - Download `google-services.json`.
-   - Copy it into the Android Studio project's `app/` folder.
-   - This file connects the app with Firebase.
-
-4. **Add Firebase SDK**
-   - Add the required Firebase dependencies in the Gradle files.
-
-5. **Synchronize Project**
-   - Click **Sync Project with Gradle Files**.
-   - Android Studio downloads the required libraries.
-
-6. **Create Realtime Database**
-   - Open Realtime Database in Firebase Console.
-   - Click Create Database.
-   - Choose the database location.
-   - Select Test Mode or Locked Mode and complete setup.
-
-**Conclusion:** After configuration, the Android application can connect to Firebase Realtime Database and store or synchronize data.
-
-**Key points:** Firebase Console, Create Project, Register App, `google-services.json`, Firebase SDK, Gradle Sync, Realtime Database.
-
----
-
-## Q6. Explain Firebase Realtime Database architecture. Discuss adding, modifying, deleting, and querying data with examples.
-
-### Answer
-**Firebase Realtime Database** is a cloud-based NoSQL database. It stores information in a **JSON tree** and automatically synchronizes changes with connected devices.
-
-### Architecture / Working
-1. Android application communicates using the **Firebase SDK**.
-2. `DatabaseReference` points to a location in the database.
-3. Data is stored in the cloud as JSON.
-4. When data changes, Firebase synchronizes it with connected devices.
-5. `ValueEventListener` receives data updates.
-
-### 1. Adding Data
-Use `setValue()` to add data.
-
-```java
-FirebaseDatabase database =
-    FirebaseDatabase.getInstance();
-
-DatabaseReference ref =
-    database.getReference("Students");
-
-ref.child("101").setValue("Rahul");
-```
-
-### 2. Modifying Data
-Use `setValue()` or `updateChildren()`.
-
-```java
-DatabaseReference ref =
-    FirebaseDatabase.getInstance()
-    .getReference("Students");
-
-ref.child("101").setValue("Rohit");
-```
-
-### 3. Deleting Data
-Use `removeValue()`.
-
-```java
-DatabaseReference ref =
-    FirebaseDatabase.getInstance()
-    .getReference("Students");
-
-ref.child("101").removeValue();
-```
-
-### 4. Querying / Retrieving Data
-Use `ValueEventListener`.
-
-```java
-DatabaseReference ref =
-    FirebaseDatabase.getInstance()
-    .getReference("Students");
-
-ref.addValueEventListener(new ValueEventListener() {
-    @Override
-    public void onDataChange(DataSnapshot snapshot) {
-        for (DataSnapshot data : snapshot.getChildren()) {
-            System.out.println(data.getValue());
+    public class LocalBinder extends Binder {
+        MyService getService() {
+            return MyService.this;
         }
     }
 
     @Override
-    public void onCancelled(DatabaseError error) {
+    public IBinder onBind(Intent intent) {
+        return binder;
     }
-});
+
+    public int add(int a, int b) {
+        return a + b;
+    }
+}
 ```
 
-**Key points:** JSON tree, Firebase SDK, DatabaseReference, `setValue()`, `updateChildren()`, `removeValue()`, `ValueEventListener`.
+**Step 2: Define AIDL (for remote services)**
+
+```java
+interface ICalculator {
+    int add(int a, int b);
+}
+```
+
+AIDL defines the methods that a remote client can call.
+
+**Step 3: Bind the Service**
+
+```java
+Intent intent = new Intent(this, MyService.class);
+
+bindService(intent, connection, BIND_AUTO_CREATE);
+```
+
+**Step 4: Create ServiceConnection**
+
+```java
+private ServiceConnection connection =
+    new ServiceConnection() {
+
+    @Override
+    public void onServiceConnected(
+        ComponentName name, IBinder service) {
+        // Service connected
+    }
+
+    @Override
+    public void onServiceDisconnected(ComponentName name) {
+        // Service disconnected
+    }
+};
+```
+
+**Step 5: Access Service Methods**
+
+For a local service, obtain the service through its Binder and call its method. For a remote AIDL service:
+
+```java
+int result = calculator.add(10, 20);
+```
+
+**Step 6: Receive Response**
+The service returns the result and the client displays it.
+
+**Step 7: Unbind Service**
+
+```java
+unbindService(connection);
+```
+
+**Conclusion:** IPC allows Android processes to communicate using Binder, Messenger, Intents, and AIDL.
+
+**Key points:** IPC, Binder, Service, AIDL, bindService(), ServiceConnection, unbindService().
 
 ---
 
-## Q7. Explain Firebase Database Security Rules. Discuss different access control mechanisms with suitable examples.
+## Q4. Describe the implementation of an AIDL Interface in Android. Explain the steps involved in creating and using AIDL services with appropriate code snippets.
 
 ### Answer
-**Firebase Database Security Rules** control who can **read, write, and modify** data in Firebase Realtime Database. They protect information from unauthorized access. Rules are written in JSON format.
+**AIDL (Android Interface Definition Language)** allows one Android application (client) to communicate with another application's service (server). It supports **IPC through the Binder framework**.
 
-### Purpose
-- Control read and write access.
-- Authenticate users.
-- Protect sensitive data.
-- Prevent unauthorized changes.
-- Improve database security.
+### Features
+- Communication between applications.
+- Remote method calling.
+- Uses Binder.
+- Exchanges data between processes.
+- Useful for sharing services.
 
-### Access control mechanisms
+### Steps to Implement AIDL
 
-#### 1. Public Read and Write
-Allows everyone to read and write. Mainly used for testing.
+**Step 1: Create AIDL File**
 
-```json
-{
-  "rules": {
-    ".read": true,
-    ".write": true
-  }
+Create `ICalculator.aidl` inside the `aidl` folder.
+
+```java
+interface ICalculator {
+    int add(int a, int b);
 }
 ```
 
-#### 2. Authenticated User Access
-Only signed-in users can access the database.
+It defines the methods available to the client.
 
-```json
-{
-  "rules": {
-    ".read": "auth != null",
-    ".write": "auth != null"
-  }
-}
-```
+**Step 2: Implement the Service**
 
-#### 3. Read-Only Access
-Everyone can read, but nobody can write.
+```java
+public class CalculatorService extends Service {
 
-```json
-{
-  "rules": {
-    ".read": true,
-    ".write": false
-  }
-}
-```
+    private final ICalculator.Stub binder =
+        new ICalculator.Stub() {
 
-#### 4. Write-Only Access
-Users can write but cannot read.
+        @Override
+        public int add(int a, int b) {
+            return a + b;
+        }
+    };
 
-```json
-{
-  "rules": {
-    ".read": false,
-    ".write": true
-  }
-}
-```
-
-#### 5. User-Specific Access
-Users can access only their own data.
-
-```json
-{
-  "rules": {
-    "Users": {
-      "$uid": {
-        ".read": "auth.uid == $uid",
-        ".write": "auth.uid == $uid"
-      }
+    @Override
+    public IBinder onBind(Intent intent) {
+        return binder;
     }
-  }
 }
 ```
 
-#### 6. Data Validation Rules
-Checks whether required data is present and valid.
+**Step 3: Register the Service**
 
-```json
-{
-  "rules": {
-    "Students": {
-      ".validate": "newData.hasChildren(['name','age'])"
+In `AndroidManifest.xml`:
+
+```xml
+<service
+    android:name=".CalculatorService"
+    android:exported="true"/>
+```
+
+**Step 4: Bind the Service from Client**
+
+```java
+Intent intent = new Intent();
+intent.setClassName(
+    "com.example.server",
+    "com.example.server.CalculatorService");
+
+bindService(intent, connection,
+    Context.BIND_AUTO_CREATE);
+```
+
+**Step 5: Create ServiceConnection**
+
+```java
+private ServiceConnection connection =
+    new ServiceConnection() {
+
+    @Override
+    public void onServiceConnected(
+        ComponentName name, IBinder service) {
+        calculator =
+            ICalculator.Stub.asInterface(service);
     }
-  }
-}
+
+    @Override
+    public void onServiceDisconnected(ComponentName name) {
+    }
+};
 ```
 
-**Conclusion:** Firebase Security Rules protect database data by controlling access and validating information. Public access rules should be used only for testing, not for production applications.
+**Step 6: Call Remote Method**
 
-**Key points:** Read, Write, Authentication, User-specific access, Data validation, JSON rules.
+```java
+int result = calculator.add(10, 20);
+```
+
+The service calculates and returns the result.
+
+**Step 7: Unbind Service**
+
+```java
+unbindService(connection);
+```
+
+**Conclusion:** AIDL defines a common interface and allows client applications to call methods of a remote Android service using Binder.
+
+**Key points:** AIDL file, ICalculator, Stub, Binder, Service, bindService(), remote method, unbindService().
 
 ---
 
-## Q8. Compare Room Database, SQLite Database, and Firebase Realtime Database with suitable examples.
+## Q5. Design an Android application that communicates with a remote web service using HTTP requests. Explain the application architecture with suitable code snippets.
 
 ### Answer
-Android provides different databases for storing application data.
+An Android application communicates with a **remote web service or REST API** using HTTP requests. **GET** retrieves data and **POST** sends data. The server usually returns JSON data.
 
-- **Room:** Android Jetpack library and abstraction layer over SQLite.
-- **SQLite:** Local relational database.
-- **Firebase Realtime Database:** Cloud-based NoSQL database with real-time synchronization.
+### Application Architecture
+
+**Flow:** Activity (UI) → HTTP Client → REST API / Web Server → Database → JSON Response → Activity
+
+Main components:
+- **Activity (UI):** Accepts input and displays results.
+- **HTTP Client:** Sends GET and POST requests.
+- **Web Service:** Processes requests.
+- **Database:** Stores and retrieves data.
+- **JSON Response:** Sends results to the app.
+
+### Example: Student Information App
+
+Functions:
+- Retrieve student details.
+- Add a student record.
+- Display server data.
+
+**Step 1: Add Internet Permission**
+
+```xml
+<uses-permission
+    android:name="android.permission.INTERNET"/>
+```
+
+**Step 2: Create HTTP GET Request**
+
+```java
+URL url = new URL(
+    "https://example.com/api/student");
+
+HttpURLConnection connection =
+    (HttpURLConnection) url.openConnection();
+
+connection.setRequestMethod("GET");
+```
+
+**Step 3: Read Server Response**
+
+```java
+BufferedReader reader = new BufferedReader(
+    new InputStreamReader(connection.getInputStream()));
+
+String line;
+while ((line = reader.readLine()) != null) {
+    System.out.println(line);
+}
+```
+
+**Step 4: Send HTTP POST Request**
+
+```java
+URL url = new URL(
+    "https://example.com/api/student");
+
+HttpURLConnection connection =
+    (HttpURLConnection) url.openConnection();
+
+connection.setRequestMethod("POST");
+connection.setDoOutput(true);
+
+OutputStream os = connection.getOutputStream();
+os.write("name=Rahul&age=20".getBytes());
+os.close();
+```
+
+**Step 5: Parse JSON Response**
+
+Example:
+```json
+{
+  "id": 101,
+  "name": "Rahul",
+  "age": 20
+}
+```
+The app extracts the values and displays student details.
+
+**Step 6: Handle Exceptions**
+
+```java
+try {
+    // Network operation
+} catch (Exception e) {
+    e.printStackTrace();
+}
+```
+
+Common exceptions: `IOException`, `MalformedURLException`, `SocketTimeoutException`, `UnknownHostException`.
+
+**Step 7: Close Connection**
+
+```java
+connection.disconnect();
+```
+
+**Conclusion:** HTTP requests connect the Android app to a remote server. GET retrieves student details and POST sends new student information.
+
+**Key points:** Client–Server, Activity, HTTP Client, REST API, GET, POST, JSON, Internet permission.
+
+---
+
+## Q6. Develop an Android application to implement a Local Service. Explain the lifecycle and communication between the Activity and the Service with code snippets.
+
+### Answer
+A **Local Service** runs in the same application process as the Activity. The Activity communicates with it using a **Binder object**. It is useful for background tasks such as music playback and downloads.
+
+### Lifecycle of Local Service
+
+1. **onCreate()** – Called when the service is created; initializes resources.
+2. **onBind()** – Called when an Activity binds; returns the Binder.
+3. **Service Running** – Performs background work and provides methods.
+4. **onUnbind()** – Called when the client disconnects.
+5. **onDestroy()** – Called when the service is destroyed; releases resources.
+
+### Communication Between Activity and Service
+
+**Step 1: Create Local Service**
+
+```java
+public class MyService extends Service {
+
+    private final IBinder binder = new LocalBinder();
+
+    public class LocalBinder extends Binder {
+        MyService getService() {
+            return MyService.this;
+        }
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return binder;
+    }
+
+    public String getMessage() {
+        return "Hello from Local Service";
+    }
+}
+```
+
+**Step 2: Bind Service from Activity**
+
+```java
+Intent intent = new Intent(this, MyService.class);
+
+bindService(intent, connection,
+    Context.BIND_AUTO_CREATE);
+```
+
+**Step 3: Create ServiceConnection**
+
+```java
+private ServiceConnection connection =
+    new ServiceConnection() {
+
+    @Override
+    public void onServiceConnected(
+        ComponentName name, IBinder service) {
+
+        MyService.LocalBinder binder =
+            (MyService.LocalBinder) service;
+
+        myService = binder.getService();
+    }
+
+    @Override
+    public void onServiceDisconnected(ComponentName name) {
+    }
+};
+```
+
+**Step 4: Call Service Method**
+
+```java
+String msg = myService.getMessage();
+textView.setText(msg);
+```
+
+**Step 5: Unbind Service**
+
+```java
+unbindService(connection);
+```
+
+**Conclusion:** A Local Service performs background work within the same app. Binder allows the Activity to call its methods.
+
+**Key points:** Local Service, same process, Binder, onCreate(), onBind(), onUnbind(), onDestroy(), bindService().
+
+---
+
+## Q7. Compare HTTP Services, Local Services, and AIDL Services in Android. Justify their usage based on different application scenarios.
+
+### Answer
+Android uses different services based on communication needs.
+
+- **HTTP Service:** Communicates with remote web servers.
+- **Local Service:** Performs background work in the same app.
+- **AIDL Service:** Allows communication between different applications.
 
 ### Comparison
 
-| Feature | Room | SQLite | Firebase Realtime Database |
+| Feature | HTTP Service | Local Service | AIDL Service |
 |---|---|---|---|
-| Type | ORM over SQLite | Relational | Cloud NoSQL |
-| Storage | Local device | Local device | Cloud |
-| Data format | Objects and tables | Tables and rows | JSON tree |
-| SQL knowledge | Minimal | Required | Not required |
-| Internet | Not required | Not required | Needed for cloud synchronization |
-| Real-time sync | No | No | Yes |
-| Offline support | Yes | Yes | Offline cache support |
-| Best use | Modern Android apps | Small local databases | Real-time applications |
+| Purpose | Remote server communication | Background tasks in same app | Communication between apps |
+| Communication | Client–Server | Same app process | IPC |
+| Internet | Required | Not required | Not required |
+| Uses | HTTP GET/POST | Binder object | AIDL + Binder |
+| Performance | Depends on network | Fast | Moderate |
+| Data | JSON/XML | Java objects | Supported AIDL data types |
+| Complexity | Moderate | Simple | Higher |
 
-### 1. Room Database
-Room provides an easy way to work with SQLite using annotations such as `@Entity`, `@Dao`, and `@Database`.
+### 1. HTTP Services
+Used to communicate with remote servers through the Internet.
+
+**Features:**
+- Uses GET and POST.
+- Supports REST APIs.
+- Exchanges JSON/XML data.
+- Requires Internet permission.
 
 **Example:**
 ```java
-@Entity
-public class Student {
-    @PrimaryKey
-    int id;
-    String name;
+URL url = new URL(
+    "https://example.com/api/students");
+
+HttpURLConnection connection =
+    (HttpURLConnection) url.openConnection();
+
+connection.setRequestMethod("GET");
+```
+
+**Applications:** Online banking, weather apps, e-commerce, news, food delivery.
+
+### 2. Local Services
+Run inside the same application process. Activities communicate using Binder.
+
+**Features:**
+- No Internet required.
+- Fast communication.
+- Easy to implement.
+- Suitable for background tasks.
+
+**Example:**
+```java
+Intent intent = new Intent(this, MyService.class);
+
+bindService(intent, connection,
+    Context.BIND_AUTO_CREATE);
+```
+
+**Applications:** Music player, file download, database operations, sensor monitoring.
+
+### 3. AIDL Services
+Used when different Android applications need to communicate.
+
+**Features:**
+- Supports IPC.
+- Uses Binder framework.
+- Requires an AIDL interface.
+- Supports remote method calls.
+
+**Example:**
+```java
+interface ICalculator {
+    int add(int a, int b);
 }
 ```
 
-**Applications:** Student management, notes, inventory, library management.
-
-### 2. SQLite Database
-SQLite stores data locally in tables. Developers write SQL queries directly.
-
-**Example:**
+Client call:
 ```java
-ContentValues values = new ContentValues();
-values.put("name", "Rahul");
-db.insert("Student", null, values);
+int result = calculator.add(10, 20);
 ```
 
-**Applications:** Banking, hospital, employee management, billing systems.
+**Applications:** Shared calculator service, services used by multiple apps.
 
-### 3. Firebase Realtime Database
-Firebase stores data in a cloud JSON tree and synchronizes changes in real time.
+### Suitable Scenarios
 
-**Example:**
-```java
-DatabaseReference ref =
-    FirebaseDatabase.getInstance()
-    .getReference("Students");
+1. **Online Shopping App – HTTP Service**
+   - Retrieves products from a server.
+   - Sends orders using POST.
+   - Needs Internet.
 
-ref.child("101").setValue("Rahul");
-```
+2. **Music Player – Local Service**
+   - Plays music in the background.
+   - Activity communicates using Binder.
+   - Runs in the same process.
 
-**Applications:** Chat apps, online shopping, food delivery, live tracking, IoT.
+3. **Calculator Shared by Multiple Apps – AIDL Service**
+   - Multiple apps access one service.
+   - Uses Binder IPC.
+   - Supports code reuse.
 
-### Conclusion
-Choose **Room** for modern local Android storage, **SQLite** for direct SQL-based local storage, and **Firebase** for cloud storage and real-time data sharing.
+**Conclusion:** Use HTTP for remote communication, Local Service for tasks within one app, and AIDL for communication between apps.
 
-**Key points:** Room – local and easy; SQLite – local relational database; Firebase – cloud and real-time.
+**Key points:** HTTP – Internet; Local – same app; AIDL – different apps; Binder; IPC.
 
 ---
 
-## Q9. Design an Android application for Student Management using Room Database to perform CRUD operations. Explain the architecture with code snippets.
+## Q8. Write a code for the basic pattern for opening an internet data stream in Android.
 
 ### Answer
-A **Student Management Application** using Room stores student details locally. Room uses three main components: **Entity, DAO, and Database**. It supports CRUD operations.
+An **Internet data stream** is used to receive data from a web server. Android uses `URL`, `HttpURLConnection`, `InputStream`, and `BufferedReader` to open and read the data.
 
-### Architecture
-`Activity → DAO → Room Database → SQLite`
-
-### Step 1: Create Entity (`Student.java`)
-Entity represents the Student table.
+### Java Code
 
 ```java
-@Entity
-public class Student {
-    @PrimaryKey(autoGenerate = true)
-    public int id;
+import java.io.*;
+import java.net.*;
 
-    public String name;
-    public int age;
+public class HttpExample {
+
+    public static void main(String[] args) {
+        try {
+            // 1. Create URL
+            URL url = new URL("https://example.com");
+
+            // 2. Open connection
+            HttpURLConnection connection =
+                (HttpURLConnection) url.openConnection();
+
+            // 3. Set request method
+            connection.setRequestMethod("GET");
+
+            // 4. Open input stream
+            InputStream inputStream =
+                connection.getInputStream();
+
+            // 5. Read data
+            BufferedReader reader = new BufferedReader(
+                new InputStreamReader(inputStream));
+
+            String line;
+            while ((line = reader.readLine()) != null) {
+                System.out.println(line);
+            }
+
+            // 6. Close resources
+            reader.close();
+            inputStream.close();
+            connection.disconnect();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 }
 ```
 
-### Step 2: Create DAO Interface
-DAO contains CRUD methods.
+### Steps
+1. Create a URL object.
+2. Open an `HttpURLConnection`.
+3. Set the request method (GET or POST).
+4. Open the input stream using `getInputStream()`.
+5. Read data using `BufferedReader`.
+6. Close the stream and disconnect.
 
-```java
-@Dao
-public interface StudentDao {
-    @Insert
-    void insert(Student student);
+**Conclusion:** The input stream reads data from the Internet, and BufferedReader reads it line by line.
 
-    @Update
-    void update(Student student);
-
-    @Delete
-    void delete(Student student);
-
-    @Query("SELECT * FROM Student")
-    List<Student> getAllStudents();
-}
-```
-
-### Step 3: Create Room Database
-
-```java
-@Database(entities = {Student.class}, version = 1)
-public abstract class AppDatabase extends RoomDatabase {
-    public abstract StudentDao studentDao();
-}
-```
-
-### Step 4: Create Database Instance
-
-```java
-AppDatabase db = Room.databaseBuilder(
-    getApplicationContext(),
-    AppDatabase.class,
-    "StudentDB")
-    .build();
-```
-
-### Step 5: Insert Student – Create
-
-```java
-Student s = new Student();
-s.name = "Rahul";
-s.age = 20;
-
-db.studentDao().insert(s);
-```
-
-### Step 6: Retrieve Student – Read
-
-```java
-List<Student> students =
-    db.studentDao().getAllStudents();
-```
-
-### Step 7: Update Student
-
-```java
-student.name = "Rohit";
-student.age = 21;
-
-db.studentDao().update(student);
-```
-
-### Step 8: Delete Student
-
-```java
-db.studentDao().delete(student);
-```
-
-**Conclusion:** Room uses Entity, DAO, and Database to perform student record CRUD operations easily.
-
-**Key points:** Student Entity, `@PrimaryKey`, DAO, `@Insert`, `@Update`, `@Delete`, `@Query`, RoomDatabase.
+**Key points:** URL, HttpURLConnection, GET, InputStream, BufferedReader, close, disconnect.
 
 ---
 
-## Q10. Explain the complete process of structured data storage in Android. Compare Room, SQLite, and Firebase databases and justify their suitable applications.
+## Q9. How to connect to the Internet Resources in Android?
 
 ### Answer
-**Structured data storage** means storing, organizing, retrieving, and managing data in an organized format. Android commonly uses **Room, SQLite, and Firebase Realtime Database**.
+Connecting to Internet resources allows an Android application to communicate with **web servers, REST APIs, and cloud services** using HTTP or HTTPS.
 
-### Process of structured data storage
+### Steps
 
-1. **Data Collection**
-   - User enters information.
-   - Example: Student ID, Name, Age, Department.
+**Step 1: Add Internet Permission**
 
-2. **Data Validation**
-   - Check empty fields and invalid values.
-   - Use parameterized queries to prevent SQL Injection.
+In `AndroidManifest.xml`:
 
-3. **Database Selection**
-   - Room – local structured storage.
-   - SQLite – local SQL database.
-   - Firebase – cloud-based real-time storage.
+```xml
+<uses-permission
+    android:name="android.permission.INTERNET"/>
+```
 
-4. **Store Data**
-   - Room uses DAO methods.
-   - SQLite uses SQL commands.
-   - Firebase uses `DatabaseReference`.
+**Step 2: Create URL Object**
 
-5. **Retrieve Data**
-   - Read stored records and display them in the application.
+```java
+URL url = new URL("https://example.com");
+```
 
-6. **Update Data**
-   - Modify existing records when the user edits information.
+**Step 3: Open HTTP Connection**
 
-7. **Delete Data**
-   - Remove unwanted records.
+```java
+HttpURLConnection connection =
+    (HttpURLConnection) url.openConnection();
+```
 
-### Comparison
+**Step 4: Set Request Method**
 
-| Feature | Room | SQLite | Firebase Realtime Database |
-|---|---|---|---|
-| Database type | ORM over SQLite | Relational | Cloud NoSQL |
-| Storage | Local device | Local device | Cloud |
-| Data format | Objects and tables | Tables and rows | JSON tree |
-| Internet | Not required | Not required | Required for cloud synchronization |
-| SQL knowledge | Minimal | Required | Not required |
-| Real-time updates | No | No | Yes |
-| Offline support | Yes | Yes | Offline cache |
-| Best for | Modern Android apps | Small local databases | Real-time applications |
+```java
+connection.setRequestMethod("GET");
+```
 
-### Suitable applications and reasons
+or
 
-**1. Room Database**
-- Applications: Student management, note-taking, inventory, library management.
-- Reason: Easy development, annotations, compile-time SQL validation, local storage.
+```java
+connection.setRequestMethod("POST");
+```
 
-**2. SQLite Database**
-- Applications: Banking, hospital management, employee management, billing.
-- Reason: Direct SQL support, lightweight, fast local storage, control over queries.
+**Step 5: Connect to Server**
 
-**3. Firebase Realtime Database**
-- Applications: Chat apps, online shopping, food delivery, multiplayer games, live tracking, IoT.
-- Reason: Cloud-hosted, real-time synchronization, automatic updates, supports multiple users.
+```java
+connection.connect();
+```
 
-### Conclusion
-- Choose **Room** for easy and modern local storage.
-- Choose **SQLite** when direct SQL control is required.
-- Choose **Firebase** when cloud storage and real-time synchronization are needed.
+**Step 6: Read Server Response**
 
-**Key points:** Data collection, validation, database selection, storage, retrieval, update, delete; Room, SQLite, Firebase.
+```java
+BufferedReader reader = new BufferedReader(
+    new InputStreamReader(connection.getInputStream()));
+
+String line;
+while ((line = reader.readLine()) != null) {
+    System.out.println(line);
+}
+```
+
+**Step 7: Close Connection**
+
+```java
+reader.close();
+connection.disconnect();
+```
+
+**Conclusion:** Android connects to Internet resources using Internet permission, URL, HttpURLConnection, and input streams.
+
+**Key points:** INTERNET permission, URL, HttpURLConnection, GET/POST, response, disconnect.
 
 ---
 
-## QUICK REVISION – UNIT I PART C
+## Q10. How to make the HTTP GET request to the server in Android with a suitable example?
+
+### Answer
+An **HTTP GET request** is used to retrieve data from a web server without modifying the server's data. Android commonly uses `HttpURLConnection` to send GET requests and receive responses.
+
+### Steps
+
+1. **Add Internet Permission**
+
+```xml
+<uses-permission
+    android:name="android.permission.INTERNET"/>
+```
+
+2. **Create URL**
+
+```java
+URL url = new URL(
+    "https://example.com/api/students");
+```
+
+3. **Open HTTP Connection**
+
+```java
+HttpURLConnection connection =
+    (HttpURLConnection) url.openConnection();
+```
+
+4. **Set Request Method**
+
+```java
+connection.setRequestMethod("GET");
+```
+
+5. **Connect to Server**
+
+```java
+connection.connect();
+```
+
+6. **Read Server Response**
+
+```java
+BufferedReader reader = new BufferedReader(
+    new InputStreamReader(connection.getInputStream()));
+
+String line;
+while ((line = reader.readLine()) != null) {
+    System.out.println(line);
+}
+
+reader.close();
+connection.disconnect();
+```
+
+### Complete Example
+
+```java
+import java.io.*;
+import java.net.*;
+
+public class HttpGetExample {
+
+    public static void main(String[] args) {
+        try {
+            URL url = new URL(
+                "https://example.com/api/students");
+
+            HttpURLConnection connection =
+                (HttpURLConnection) url.openConnection();
+
+            connection.setRequestMethod("GET");
+            connection.connect();
+
+            BufferedReader reader = new BufferedReader(
+                new InputStreamReader(
+                    connection.getInputStream()));
+
+            String line;
+            while ((line = reader.readLine()) != null) {
+                System.out.println(line);
+            }
+
+            reader.close();
+            connection.disconnect();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+### Working
+1. App creates a URL.
+2. Opens HttpURLConnection.
+3. Sets GET method.
+4. Sends request to server.
+5. Server processes the request.
+6. Server returns JSON/XML response.
+7. App reads and displays data.
+8. Connection is closed.
+
+**Conclusion:** HTTP GET retrieves information from a server using HttpURLConnection and an input stream.
+
+**Key points:** GET, URL, HttpURLConnection, connect(), getInputStream(), BufferedReader, disconnect().
+
+---
+
+## QUICK REVISION – UNIT II PART C
 
 | Q.No. | Topic | Important keywords |
 |---|---|---|
-| 1 | Room components | Entity, DAO, Database |
-| 2 | SQLite architecture | SQLiteOpenHelper, Contract, Cursor, ContentValues |
-| 3 | SQL Injection | Parameterized query, validation, prepared statement |
-| 4 | SQLite CRUD | Insert, Read, Update, Delete |
-| 5 | Firebase integration | Firebase Console, JSON file, SDK, Gradle |
-| 6 | Firebase operations | DatabaseReference, setValue, removeValue, Listener |
-| 7 | Firebase Security Rules | Read, Write, Authentication, Validation |
-| 8 | Database comparison | Room, SQLite, Firebase |
-| 9 | Student Management using Room | Entity, DAO, Database, CRUD |
-| 10 | Structured data storage | Collection, Validation, Store, Retrieve, Update, Delete |
+| 1 | HTTP Architecture, GET and POST | HTTP, Request, Response, GET, POST |
+| 2 | Consuming HTTP Services | URL, HttpURLConnection, JSON, XML |
+| 3 | IPC | Binder, Service, AIDL, bindService |
+| 4 | AIDL Implementation | AIDL file, Stub, Binder, ServiceConnection |
+| 5 | App with Remote Web Service | Client–Server, REST API, GET, POST |
+| 6 | Local Service | onCreate, onBind, Binder, onDestroy |
+| 7 | HTTP vs Local vs AIDL | Internet, same process, IPC |
+| 8 | Opening Internet Data Stream | InputStream, BufferedReader |
+| 9 | Connecting to Internet | INTERNET permission, URL, connection |
+| 10 | HTTP GET Request | GET, HttpURLConnection, response |
 
-### Important code methods to remember
+### Important methods to remember
 
-| Class / Method | Purpose |
+| Method / Class | Purpose |
 |---|---|
-| `@Entity` | Defines a table |
-| `@Dao` | Defines database operations |
-| `@Database` | Defines Room database |
-| `@Insert` | Inserts a record |
-| `@Update` | Updates a record |
-| `@Delete` | Deletes a record |
-| `@Query` | Executes a query |
-| `onCreate()` | Creates SQLite tables |
-| `onUpgrade()` | Upgrades SQLite database |
-| `ContentValues` | Stores column values |
-| `Cursor` | Reads query results |
-| `setValue()` | Adds or changes Firebase data |
-| `removeValue()` | Deletes Firebase data |
-| `ValueEventListener` | Reads Firebase updates |
+| `URL` | Specifies web address |
+| `HttpURLConnection` | Opens HTTP connection |
+| `setRequestMethod()` | Sets GET or POST |
+| `getOutputStream()` | Sends data |
+| `getInputStream()` | Receives data |
+| `BufferedReader` | Reads response |
+| `disconnect()` | Closes connection |
+| `bindService()` | Connects Activity to Service |
+| `onBind()` | Returns Binder |
+| `unbindService()` | Disconnects from Service |
+| `ServiceConnection` | Handles service connection callbacks |
+| `ICalculator.Stub` | Implements AIDL methods |
 
 ### Exam writing tip
 For a 12-mark answer, write:
 1. **Introduction / Definition**
-2. **Main components or steps**
-3. **Important explanation**
-4. **Suitable code or example**
-5. **Conclusion**
+2. **Architecture or working steps**
+3. **Important features**
+4. **Suitable code snippets**
+5. **Applications / conclusion**
 
-Underline the **bold keywords** and important method names. For code-based questions, write the main code snippets and explain what each method does.
+Underline important terms such as **HTTP, GET, POST, IPC, Binder, AIDL, Local Service, HttpURLConnection**. For network code in a real Android app, run network operations on a background thread and handle errors.
 
 ---
-**END OF UNIT I – PART C**
+**END OF UNIT II – PART C**
