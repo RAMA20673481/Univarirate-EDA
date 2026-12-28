@@ -1,564 +1,471 @@
-# Exploratory Data Analysis (EDA) – Complete Framework
+# Python-Based EDA Using Pandas
 
 ## 1. Introduction
 
-Exploratory Data Analysis (EDA) is the process of examining, cleaning, transforming and visualizing data to understand its important features.
+Pandas is a Python library used for data manipulation and analysis. It helps to import, clean, transform and analyse datasets.
 
-It helps to identify patterns, trends, relationships, missing values and outliers in a dataset.
+Pandas provides functions such as `read_csv()`, `merge()`, `groupby()` and `pivot_table()` to perform data analysis.
 
-**Example:** A college wants to analyse student performance using attendance, assignment marks and examination marks. EDA helps the college identify good-performing students and students who need improvement.
+**Example:** A college wants to analyse student academic performance by collecting data from different departments.
 
-## 2. Data Collection and Understanding
+## 2. Import Required Libraries
 
-Data collection is the first step in EDA. Data is collected from different sources and stored in a single dataset for analysis.
+First, import Pandas and Matplotlib libraries.
 
-**Example:** Collect student information from the college management system.
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+```
 
-The dataset contains the following details:
+- Pandas – Used for data handling and analysis.
+- Matplotlib – Used for creating graphs.
 
-- Student ID
-- Student Name
-- Attendance Percentage
-- Assignment Marks
-- Internal Marks
-- Final Examination Marks
+## 3. Create Student Datasets
 
-### Sample Dataset
+Consider two datasets containing student details and attendance details.
 
-| Student ID | Attendance | Assignment | Internal | Exam Marks |
-|---|---:|---:|---:|---:|
-| S101 | 90 | 85 | 88 | 92 |
-| S102 | 75 | 70 | 72 | 75 |
-| S103 | 60 | 55 | 58 | 60 |
-| S104 | 95 | 90 | 92 | 95 |
-| S105 | 80 | 78 | 75 | 80 |
-| S106 | 50 | 45 | 48 | 50 |
+**Dataset 1 – Student Details**
 
-After collecting the data, we understand its structure by checking rows, columns and data types.
+| Student_ID | Name | Department | Marks |
+|---|---|---|---:|
+| 101 | Arun | EEE | 85 |
+| 102 | Ravi | ECE | 95 |
+| 103 | Sam | ECE | 75 |
+| 104 | Kumar | CSE | 80 |
+| 105 | Vijay | CSE | 97 |
+
+**Dataset 2 – Attendance Details**
+
+| Student_ID | Semester | Attendance |
+|---|---:|---:|
+| 101 | 5 | 65 |
+| 102 | 5 | 75 |
+| 103 | 5 | 61 |
+| 104 | 5 | 87 |
+| 105 | 5 | 90 |
+
+**Python Code:**
+
+```python
+data1 = pd.DataFrame({
+    'Student_ID': [101, 102, 103, 104, 105],
+    'Name': ['Arun', 'Ravi', 'Sam', 'Kumar', 'Vijay'],
+    'Department': ['EEE', 'ECE', 'ECE', 'CSE', 'CSE'],
+    'Marks': [85, 95, 75, 80, 97]
+})
+
+data2 = pd.DataFrame({
+    'Student_ID': [101, 102, 103, 104, 105],
+    'Semester': [5, 5, 5, 5, 5],
+    'Attendance': [65, 75, 61, 87, 90]
+})
+```
+
+## 4. Understanding the Dataset
+
+Use the following functions to understand the dataset.
+
+```python
+print(data1.head())
+print(data1.info())
+print(data1.describe())
+```
+
+**Explanation:**
+
+- `head()` – Displays the first five records.
+- `info()` – Displays column names and data types.
+- `describe()` – Displays mean, minimum and maximum values.
+
+## 5. Handling Missing Values
+
+Missing values occur when some information is not available in the dataset.
+
+**Python Code:**
+
+```python
+print(data1.isnull().sum())
+```
+
+To fill missing marks using the average:
+
+```python
+data1['Marks'] = data1['Marks'].fillna(
+    data1['Marks'].mean()
+)
+```
+
+To remove missing records:
+
+```python
+data1 = data1.dropna()
+```
+
+**Explanation:** `fillna()` fills missing values, while `dropna()` removes rows containing missing values.
+
+## 6. Removing Duplicate Records
+
+Duplicate records contain repeated information.
+
+```python
+data1 = data1.drop_duplicates()
+```
+
+**Explanation:** This removes repeated student records and improves data quality.
+
+## 7. Combining Datasets Using Merge
+
+Merge is used to combine two datasets using a common column.
+
+Here, both datasets contain Student_ID.
+
+```python
+data = pd.merge(
+    data1, data2,
+    on='Student_ID'
+)
+
+print(data)
+```
+
+**Result:** Student details and attendance details are combined into one dataset.
+
+## 8. Hierarchical Indexing
+
+Hierarchical indexing allows data to be organized using multiple index levels.
+
+```python
+data = data.set_index(
+    ['Department', 'Semester']
+)
+
+print(data)
+```
+
+**Example:**
+
+- Level 1 – Department
+- Level 2 – Semester
+
+**Advantages:**
+
+1. Organizes large datasets.
+2. Helps access department-wise records.
+3. Makes data analysis easier.
+
+## 9. Grouping and Aggregation
+
+Grouping and aggregation are used to summarize data based on categories.
+
+**Python Code:**
+
+```python
+result = data.groupby('Department').agg({
+    'Marks': 'mean',
+    'Attendance': 'mean'
+})
+
+print(result)
+```
+
+**Example Output:**
+
+| Department | Average Marks | Average Attendance |
+|---|---:|---:|
+| CSE | 88.5 | 88.5 |
+| ECE | 85.0 | 68.0 |
+| EEE | 85.0 | 65.0 |
+
+**Explanation:**
+
+- `groupby()` – Groups records by department.
+- `mean()` – Calculates average values.
+- `max()` – Finds the highest value.
+- `count()` – Counts the records.
+
+## 10. Creating a Pivot Table
+
+A pivot table summarizes data using rows and columns.
+
+**Python Code:**
+
+```python
+pivot = pd.pivot_table(
+    data.reset_index(),
+    values='Marks',
+    index='Department',
+    columns='Semester',
+    aggfunc='mean'
+)
+
+print(pivot)
+```
+
+**Example Output:**
+
+| Department | Semester 5 |
+|---|---:|
+| CSE | 88.5 |
+| ECE | 85.0 |
+| EEE | 85.0 |
+
+**Advantages:**
+
+1. Summarizes large datasets.
+2. Compares different departments.
+3. Provides semester-wise reports.
+4. Supports better decision-making.
+
+## 11. Data Visualization
+
+Visualization represents data using graphs.
+
+**A. Bar Chart**
+
+Used to compare average marks between departments.
+
+```python
+result['Marks'].plot(kind='bar')
+
+plt.title('Average Marks by Department')
+plt.xlabel('Department')
+plt.ylabel('Marks')
+plt.show()
+```
+
+**B. Pie Chart**
+
+Used to show the number of students in each department.
+
+```python
+data.reset_index()['Department'].value_counts().plot(kind='pie')
+
+plt.show()
+```
+
+**C. Histogram**
+
+Used to show the distribution of student marks.
+
+```python
+data['Marks'].plot(kind='hist')
+
+plt.title('Student Marks Distribution')
+plt.show()
+```
+
+**Purpose:**
+
+- Bar Chart – Department-wise comparison.
+- Pie Chart – Student distribution.
+- Histogram – Distribution of marks.
+
+## 12. Reporting and Conclusion
+
+After completing the analysis, prepare a report using tables and graphs.
+
+**Findings:**
+
+1. Identifies the department with the highest average marks.
+2. Compares attendance between departments.
+3. Shows student performance clearly.
+4. Helps identify areas requiring academic improvement.
+
+**Conclusion:**
+
+Pandas provides an efficient way to perform Exploratory Data Analysis. Functions such as `merge()`, `groupby()`, hierarchical indexing and `pivot_table()` help combine, organize and summarize data. Matplotlib provides graphical summaries. These techniques help colleges analyse student performance and make better academic decisions.
+
+
+# Role of Pivot Tables in Exploratory Data Analysis
+
+## 1. Introduction
+
+A Pivot Table is a powerful data summarization tool in Pandas. It organizes and analyses large datasets by grouping data across multiple categories.
+
+It helps to summarize data, compare different categories and make better decisions.
+
+**Example:** A company wants to analyse employee salaries based on department and region.
+
+## 2. What is a Pivot Table?
+
+A Pivot Table summarizes data by arranging values into rows, columns and aggregated values.
+
+**Syntax:**
+
+```python
+import pandas as pd
+
+pd.pivot_table(
+    data,
+    values="Salary",
+    index="Department",
+    columns="Region",
+    aggfunc="mean"
+)
+```
+
+**Explanation:**
+
+- `values` – Column to calculate.
+- `index` – Data arranged in rows.
+- `columns` – Data arranged in columns.
+- `aggfunc` – Calculation such as mean, sum or count.
+
+## 3. Example – Employee Salary Dataset
+
+Consider the following employee dataset.
+
+| Employee | Department | Region | Salary |
+|---|---|---|---:|
+| John | HR | North | 40000 |
+| Priya | IT | South | 60000 |
+| Rahul | IT | North | 55000 |
+| Anita | HR | South | 45000 |
+| Karan | Sales | North | 50000 |
+
+The company wants to compare average salaries department-wise and region-wise.
 
 **Python Code:**
 
 ```python
 import pandas as pd
 
-df = pd.read_csv("students.csv")
+df = pd.DataFrame({
+    "Employee": ["John", "Priya", "Rahul", "Anita", "Karan"],
+    "Department": ["HR", "IT", "IT", "HR", "Sales"],
+    "Region": ["North", "South", "North", "South", "North"],
+    "Salary": [40000, 60000, 55000, 45000, 50000]
+})
 
-print(df.head())
-print(df.info())
-print(df.describe())
-```
-
-**Explanation:**
-- `head()` displays the first five records.
-- `info()` displays column names and data types.
-- `describe()` displays average, minimum and maximum values.
-
-## 3. Data Cleaning and Preprocessing
-
-Data cleaning is used to remove errors and improve data quality. It makes the dataset suitable for analysis.
-
-Important techniques:
-
-**A. Handling Missing Values**
-
-Missing values occur when some information is not available.
-
-Example: If a student's assignment mark is missing, check the original record or fill it using a suitable method such as the median.
-
-```python
-df['Assignment'] = df['Assignment'].fillna(
-    df['Assignment'].median()
+pivot = df.pivot_table(
+    values="Salary",
+    index="Department",
+    columns="Region",
+    aggfunc="mean"
 )
+
+print(pivot)
 ```
 
-**B. Removing Duplicate Values**
+**Output:**
 
-Duplicate records contain repeated information. They should be removed.
+| Department | North | South |
+|---|---:|---:|
+| HR | 40000 | 45000 |
+| IT | 55000 | 60000 |
+| Sales | 50000 | — |
+
+**Interpretation:**
+
+- HR average salary is ₹40,000 in North and ₹45,000 in South.
+- IT average salary is ₹55,000 in North and ₹60,000 in South.
+- Sales has ₹50,000 average salary in North.
+
+The table clearly compares average salaries across departments and regions.
+
+## 4. Role of Pivot Tables in EDA
+
+Pivot Tables play an important role in Exploratory Data Analysis.
+
+1. **Summarization:** Summarizes large datasets quickly.
+2. **Comparison:** Compares multiple variables simultaneously.
+3. **Pattern Identification:** Helps identify trends and patterns.
+4. **Multidimensional Analysis:** Analyses data using different categories.
+5. **Easy Reporting:** Simplifies complex business reports.
+6. **Visualization:** Improves data interpretation.
+
+## 5. Multidimensional Data Summarization
+
+Unlike simple grouping, Pivot Tables summarize data across multiple dimensions.
+
+**Example:**
+
+Employee salary can be analysed using:
+
+- Rows → Department
+- Columns → Region
+- Values → Average Salary
+
+A single Pivot Table can answer the following questions:
+
+1. Which department has the highest average salary?
+2. Which region has the highest salary?
+3. Which department performs best in each region?
+
+This makes analysis faster and more meaningful.
+
+## 6. Pivot Tables vs Conventional Aggregation
+
+Conventional aggregation is commonly performed using the `groupby()` function in Pandas.
+
+| Feature | Pivot Table | Conventional Aggregation |
+|---|---|---|
+| Output | Rows and columns (matrix) | Series or grouped table |
+| Dimensions | Multiple dimensions | Usually fewer dimensions |
+| Readability | Easy to understand | Less visual |
+| Aggregation | Supports multiple functions | Supports aggregation functions |
+| Decision-making | Better business reporting | Mainly statistical summaries |
+| Flexibility | Highly flexible | Comparatively less flexible for cross-tabular summaries |
+
+**Example of Conventional Aggregation:**
 
 ```python
-df = df.drop_duplicates()
+result = df.groupby("Department")["Salary"].mean()
+
+print(result)
 ```
 
-**C. Handling Outliers**
+**Explanation:** It calculates only the average salary for each department.
 
-Outliers are unusually high or low values in the dataset.
-
-Example: If most students score between 50 and 90, a mark of 200 may indicate an incorrect entry that needs checking.
-
-**D. Correcting Errors**
-
-Correct invalid values such as attendance above 100% or negative marks.
+**Example of Pivot Table:**
 
 ```python
-print(df.isnull().sum())
+pivot = df.pivot_table(
+    values="Salary",
+    index="Department",
+    columns="Region",
+    aggfunc="mean"
+)
+
+print(pivot)
 ```
 
-**Result:** Data cleaning improves the accuracy and reliability of the dataset.
+**Explanation:** It calculates average salary for each department and region together.
 
-## 4. Data Transformation
+Therefore, Pivot Tables provide a clearer multidimensional comparison.
 
-Data transformation converts raw data into a useful format for analysis.
+## 7. Advantages of Pivot Tables
 
-Important techniques:
+1. Summarizes large datasets efficiently.
+2. Supports multidimensional analysis.
+3. Makes comparison across categories easy.
+4. Supports multiple aggregation functions such as sum, mean, count, max and min.
+5. Useful for dashboards and business reports.
+6. Improves decision-making.
 
-**A. Normalization:** Converts numerical values into a common range.
+## 8. Workflow Diagram
 
-**B. Standardization:** Scales data using mean and standard deviation.
-
-**C. Aggregation:** Calculates total or average marks.
-
-**D. Grouping:** Divides students into different performance categories.
-
-**Example:** Group students based on their examination marks.
-
-| Marks | Performance |
-|---|---|
-| 80 and above | High |
-| 60–79 | Medium |
-| Below 60 | Low |
-
-**Python Code:**
-
-```python
-def result(mark):
-    if mark >= 80:
-        return "High"
-    elif mark >= 60:
-        return "Medium"
-    else:
-        return "Low"
-
-df['Performance'] = df['Exam'].apply(result)
-print(df[['Student_ID', 'Performance']])
-```
-
-**Result:** Students are divided into High, Medium and Low performance groups.
-
-## 5. Data Visualization
-
-Data visualization represents data using graphs and charts. It makes information easier to understand and compare.
-
-Important visualization techniques:
-
-### A. Bar Chart
-
-A bar chart is used to compare values between different categories.
-
-**Example:** Compare examination marks of different students.
-
-```python
-import matplotlib.pyplot as plt
-
-plt.bar(df['Student_ID'], df['Exam'])
-plt.xlabel("Students")
-plt.ylabel("Exam Marks")
-plt.title("Student Performance")
-plt.show()
-```
-
-**Interpretation:** It helps identify students with the highest and lowest marks.
-
-### B. Histogram
-
-A histogram displays the distribution of numerical data.
-
-**Example:** Show the distribution of students' examination marks.
-
-```python
-plt.hist(df['Exam'], bins=5)
-plt.xlabel("Exam Marks")
-plt.ylabel("Number of Students")
-plt.title("Distribution of Exam Marks")
-plt.show()
-```
-
-**Interpretation:** It shows how many students scored within different mark ranges.
-
-### C. Scatter Plot
-
-A scatter plot shows the relationship between two numerical variables.
-
-**Example:** Compare attendance percentage and examination marks.
-
-```python
-plt.scatter(df['Attendance'], df['Exam'])
-plt.xlabel("Attendance")
-plt.ylabel("Exam Marks")
-plt.title("Attendance vs Exam Marks")
-plt.show()
-```
-
-**Interpretation:** It helps identify whether attendance and examination marks have a positive or negative relationship.
-
-### D. Box Plot
-
-A box plot is used to identify outliers and understand the spread of data.
-
-**Example:** Identify unusually high or low examination marks.
-
-```python
-plt.boxplot(df['Exam'])
-plt.title("Box Plot of Exam Marks")
-plt.show()
-```
-
-**Interpretation:** It displays the median, quartiles and possible outliers.
-
-### E. Line Chart
-
-A line chart is used to show changes over time.
-
-**Example:** Compare student average marks across different semesters.
-
-```python
-plt.plot([1, 2, 3, 4], [60, 65, 75, 85])
-plt.xlabel("Semester")
-plt.ylabel("Average Marks")
-plt.title("Student Performance Trend")
-plt.show()
-```
-
-**Interpretation:** It shows whether student performance is increasing or decreasing over semesters.
-
-## 6. Data Analysis and Interpretation
-
-Data analysis helps to understand the information and relationships present in a dataset.
-
-There are three main methods:
-
-**A. Univariate Analysis**
-
-It analyses only one variable at a time.
-
-Example: Analyse the examination marks of students to understand their performance.
-
-**B. Bivariate Analysis**
-
-It analyses two variables together.
-
-Example: Compare attendance percentage with examination marks to understand their relationship.
-
-**C. Multivariate Analysis**
-
-It analyses more than two variables together.
-
-Example: Analyse attendance, assignment marks, internal marks and examination marks together.
-
-**Result:** These methods help understand student performance from different perspectives.
-
-## 7. Identifying Patterns, Trends and Outliers
-
-EDA helps to identify important information in the dataset.
-
-- **Patterns:** Repeated relationships in the data. Example: Students with higher attendance generally have higher marks in this sample.
-- **Trends:** Increase or decrease in values over time. Example: Student marks improve across semesters.
-- **Outliers:** Unusually high or low values. Example: A student scoring much lower than the other students.
-- **Relationships:** Connection between two or more variables. Example: Attendance and examination marks.
-
-These findings help the college understand student performance.
-
-## 8. Reporting and Decision-Making
-
-After completing the analysis, the results are presented through reports, graphs and tables.
-
-**Sample Findings:**
-
-1. S104 scored the highest examination mark of 95.
-2. S106 scored the lowest examination mark of 50.
-3. Students with higher attendance generally have higher marks in this sample.
-4. Students with low marks may require additional academic support.
-
-**Decision-Making:**
-
-- Arrange extra coaching classes for low-performing students.
-- Encourage students to attend classes regularly.
-- Conduct additional practice tests.
-- Monitor student performance every semester.
-- Improve teaching methods based on the results.
-
-## 9. EDA Workflow Diagram
-
-Data Collection  
+Employee Dataset  
 ↓  
-Data Understanding  
+`pivot_table()`  
 ↓  
-Data Cleaning and Preprocessing  
+Rows → Department  
+Columns → Region  
+Values → Salary  
 ↓  
-Data Transformation  
+Summary Report  
 ↓  
-Data Visualization  
-↓  
-Data Analysis and Interpretation  
-↓  
-Identifying Patterns and Trends  
-↓  
-Reporting and Decision-Making
+Business Decision-Making
 
-## 10. Advantages of EDA
+## 9. Business Applications
 
-1. Helps to understand the dataset clearly.
-2. Identifies missing values and duplicate records.
-3. Detects outliers and unusual patterns.
-4. Finds relationships between variables.
-5. Makes data easy to understand using graphs.
-6. Improves data quality.
-7. Supports better decision-making.
+- Department-wise salary analysis.
+- Region-wise sales reports.
+- Product performance analysis.
+- Customer purchase analysis.
+- HR and payroll reporting.
+- Financial dashboards.
 
 ## Conclusion
 
-Exploratory Data Analysis is an important step in data analysis. It includes data collection, cleaning, transformation, visualization and interpretation. Using the student performance dataset, EDA helps identify patterns, trends and relationships between attendance and examination marks. It also helps the college identify students who need academic support and make better decisions to improve educational performance.
-
-
-# Visualizations in Exploratory Data Analysis (EDA)
-
-## 1. Introduction
-
-Exploratory Data Analysis (EDA) is the process of understanding, summarizing and exploring data before applying statistical or machine learning models.
-
-Data visualization converts raw numerical data into meaningful graphs and charts. It helps identify hidden patterns, trends, relationships, outliers and anomalies quickly.
-
-Therefore, visualizations form the foundation of EDA. However, they should be used together with statistical analysis for accurate conclusions.
-
-**Example:** A college uses graphs to analyse student marks and identify students who score very high or very low marks.
-
-## 2. Importance of Visualizations in EDA
-
-Visualizations help to:
-
-1. Understand the distribution of data.
-2. Detect missing values and data quality issues.
-3. Identify trends and relationships between variables.
-4. Find outliers and unusual observations.
-5. Compare different categories easily.
-6. Support better decision-making before predictive modelling.
-
-## 3. Various Visual Aids and Their Effectiveness
-
-### 1. Histogram
-
-A histogram displays the frequency distribution of numerical data.
-
-**Uses:**
-- Identifies normal or skewed distributions.
-- Shows multiple peaks and gaps in data.
-- Helps identify possible outliers.
-- Understands how data is distributed.
-
-**Example:** A histogram of student marks shows whether most students scored high marks or low marks.
-
-**Python Code:**
-
-```python
-import matplotlib.pyplot as plt
-
-marks = [40, 50, 55, 60, 65, 70, 75, 80, 85, 90]
-
-plt.hist(marks, bins=5)
-plt.xlabel("Student Marks")
-plt.ylabel("Frequency")
-plt.title("Distribution of Student Marks")
-plt.show()
-```
-
-**Effectiveness:** It is useful for understanding the overall distribution of numerical data.
-
-### 2. Box Plot
-
-A box plot displays the median, quartiles and Interquartile Range (IQR).
-
-**Uses:**
-- Identifies outliers.
-- Shows the spread of data.
-- Helps identify skewness.
-- Compares different groups.
-
-**Example:** Salary data may contain a few extremely high salaries that appear as outliers in a box plot.
-
-**Python Code:**
-
-```python
-import matplotlib.pyplot as plt
-
-salary = [20000, 25000, 30000, 35000, 40000, 45000, 150000]
-
-plt.boxplot(salary)
-plt.title("Salary Box Plot")
-plt.ylabel("Salary")
-plt.show()
-```
-
-**Effectiveness:** It is very useful for identifying unusually high or low values.
-
-### 3. Scatter Plot
-
-A scatter plot displays the relationship between two numerical variables.
-
-**Uses:**
-- Identifies positive correlation.
-- Identifies negative correlation.
-- Shows clusters of data.
-- Detects outliers.
-- Identifies non-linear relationships.
-
-**Example:** A scatter plot of study hours and examination marks usually shows a positive relationship.
-
-**Python Code:**
-
-```python
-import matplotlib.pyplot as plt
-
-hours = [1, 2, 3, 4, 5, 6]
-marks = [35, 45, 55, 65, 75, 90]
-
-plt.scatter(hours, marks)
-plt.xlabel("Study Hours")
-plt.ylabel("Exam Marks")
-plt.title("Study Hours vs Exam Marks")
-plt.show()
-```
-
-**Effectiveness:** It helps understand the relationship between two variables.
-
-### 4. Line Chart
-
-A line chart is best suited for time-series data.
-
-**Uses:**
-- Identifies increasing and decreasing trends.
-- Shows seasonal patterns.
-- Detects sudden changes.
-- Identifies anomalies over time.
-
-**Example:** A monthly sales graph shows continuous growth or a sudden decline in sales.
-
-**Python Code:**
-
-```python
-import matplotlib.pyplot as plt
-
-months = ['Jan', 'Feb', 'Mar', 'Apr', 'May']
-sales = [100, 150, 180, 130, 220]
-
-plt.plot(months, sales, marker='o')
-plt.xlabel("Months")
-plt.ylabel("Sales")
-plt.title("Monthly Sales Trend")
-plt.show()
-```
-
-**Effectiveness:** It clearly shows changes and trends over time.
-
-### 5. Bar Chart
-
-A bar chart compares different categories using rectangular bars.
-
-**Uses:**
-- Compares different categories.
-- Identifies highest and lowest values.
-- Helps rank categories.
-- Makes comparison easy.
-
-**Example:** Comparing sales across different regions helps identify the region with the highest sales.
-
-**Python Code:**
-
-```python
-import matplotlib.pyplot as plt
-
-regions = ['Chennai', 'Madurai', 'Coimbatore']
-sales = [500, 300, 400]
-
-plt.bar(regions, sales)
-plt.xlabel("Regions")
-plt.ylabel("Sales")
-plt.title("Region-wise Sales")
-plt.show()
-```
-
-**Effectiveness:** It is useful for comparing category-wise data.
-
-### 6. Pie Chart
-
-A pie chart represents the proportion or percentage of different categories.
-
-**Uses:**
-- Shows percentage contribution.
-- Compares parts of a whole.
-- Helps understand category distribution.
-- Suitable when the number of categories is small.
-
-**Example:** A pie chart shows the market share of different mobile brands.
-
-**Python Code:**
-
-```python
-import matplotlib.pyplot as plt
-
-brands = ['Samsung', 'Apple', 'Vivo', 'Others']
-share = [30, 25, 20, 25]
-
-plt.pie(share, labels=brands, autopct='%1.1f%%')
-plt.title("Mobile Brand Market Share")
-plt.show()
-```
-
-**Effectiveness:** It is useful for understanding percentage contributions of categories.
-
-## 4. Identifying Patterns, Trends, Outliers and Anomalies
-
-### A. Patterns
-
-Patterns are repeated structures or relationships in data.
-
-**Example:** Students with higher study hours may generally score higher marks.
-
-**Useful graph:** Scatter plot.
-
-### B. Trends
-
-Trends show an increase or decrease in values over time.
-
-**Example:** Monthly sales may increase continuously during festival seasons.
-
-**Useful graph:** Line chart.
-
-### C. Outliers
-
-Outliers are unusually high or low values compared with other observations.
-
-**Example:** If most salaries are between ₹20,000 and ₹50,000, a salary of ₹1,50,000 may appear as an outlier.
-
-**Useful graphs:** Box plot and scatter plot.
-
-### D. Anomalies
-
-Anomalies are unexpected or unusual changes in data.
-
-**Example:** A sudden drop in monthly sales may indicate a problem in the business.
-
-**Useful graphs:** Line chart, histogram and scatter plot.
-
-## 5. Critical Evaluation
-
-### Advantages of Visualizations
-
-1. Easy to understand and interpret.
-2. Detects hidden relationships quickly.
-3. Helps identify unusual values and patterns.
-4. Improves data quality assessment.
-5. Helps choose suitable statistical methods and machine learning models.
-6. Simplifies communication of findings to others.
-
-### Limitations of Visualizations
-
-1. Wrong chart selection can give misleading results.
-2. Large datasets may produce crowded graphs.
-3. Visualizations alone cannot prove statistical significance or causation.
-4. Incorrect scaling and labelling can affect interpretation.
-5. Some complex relationships may not be visible through simple graphs.
-
-Therefore, visualizations should be combined with statistical analysis for accurate results.
-
-## 6. Conclusion
-
-Visualizations are the foundation of Exploratory Data Analysis because they provide an easy understanding of datasets. Histograms, box plots, scatter plots, line charts, bar charts and pie charts help identify patterns, trends, outliers and anomalies efficiently. However, they should not be used alone. Combining visual exploration with statistical analysis provides accurate insights and supports better decision-making in data science.
+Pivot Tables are effective tools in Exploratory Data Analysis because they summarize large datasets into meaningful reports. They support multidimensional analysis by organizing data into rows, columns and aggregated values. Compared with conventional aggregation methods such as `groupby()`, Pivot Tables provide better readability and easier comparison across categories. Hence, they are widely used in business intelligence, finance, marketing and human resource analytics.
