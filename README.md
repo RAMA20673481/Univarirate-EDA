@@ -1,986 +1,564 @@
-# UNIT II – PART C
-## Programming Mobile Devices (19AI540) – Questions and Answers
+# Exploratory Data Analysis (EDA) – Complete Framework
 
-**Exam-friendly notes:** Simple explanations, highlighted keywords, important steps, and short code snippets based on the uploaded Unit II question bank and answer key. These notes retain the main points needed for university exams.
+## 1. Introduction
 
----
+Exploratory Data Analysis (EDA) is the process of examining, cleaning, transforming and visualizing data to understand its important features.
 
-## Q1. Explain the architecture of HTTP communication in Android. Discuss HTTP GET and HTTP POST requests with suitable examples.
+It helps to identify patterns, trends, relationships, missing values and outliers in a dataset.
 
-### Answer
-**HTTP (HyperText Transfer Protocol)** is used by Android applications to communicate with web servers through the Internet. It helps an app send and receive data.
+**Example:** A college wants to analyse student performance using attendance, assignment marks and examination marks. EDA helps the college identify good-performing students and students who need improvement.
 
-### HTTP Architecture / Working
-1. User performs an action in the Android application.
-2. App sends an **HTTP request** to the server.
-3. Server processes the request.
-4. Server accesses the database if needed.
-5. Server sends an **HTTP response**, usually JSON or XML.
-6. App receives and displays the response.
+## 2. Data Collection and Understanding
 
-**Flow:** Android App → HTTP Request → Web Server → Database → HTTP Response → Android App
+Data collection is the first step in EDA. Data is collected from different sources and stored in a single dataset for analysis.
 
-### 1. HTTP GET Request
-**GET** is used to retrieve data from a server without changing server data.
+**Example:** Collect student information from the college management system.
 
-**Features:**
-- Retrieves data.
-- Parameters are included in the URL.
-- Generally safe and idempotent.
-- URL length is limited.
-- Not suitable for sensitive information because URL data may be visible.
+The dataset contains the following details:
 
-**Example URL:** `https://example.com/api/student?id=101`
+- Student ID
+- Student Name
+- Attendance Percentage
+- Assignment Marks
+- Internal Marks
+- Final Examination Marks
 
-```java
-URL url = new URL(
-    "https://example.com/api/student?id=101");
+### Sample Dataset
 
-HttpURLConnection connection =
-    (HttpURLConnection) url.openConnection();
+| Student ID | Attendance | Assignment | Internal | Exam Marks |
+|---|---:|---:|---:|---:|
+| S101 | 90 | 85 | 88 | 92 |
+| S102 | 75 | 70 | 72 | 75 |
+| S103 | 60 | 55 | 58 | 60 |
+| S104 | 95 | 90 | 92 | 95 |
+| S105 | 80 | 78 | 75 | 80 |
+| S106 | 50 | 45 | 48 | 50 |
 
-connection.setRequestMethod("GET");
+After collecting the data, we understand its structure by checking rows, columns and data types.
+
+**Python Code:**
+
+```python
+import pandas as pd
+
+df = pd.read_csv("students.csv")
+
+print(df.head())
+print(df.info())
+print(df.describe())
 ```
 
-**Uses:** Fetch student details, weather information, product lists, and search results.
+**Explanation:**
+- `head()` displays the first five records.
+- `info()` displays column names and data types.
+- `describe()` displays average, minimum and maximum values.
 
-### 2. HTTP POST Request
-**POST** is used to send data from the app to the server. It is commonly used to create records.
+## 3. Data Cleaning and Preprocessing
 
-**Features:**
-- Sends data in the request body.
-- Suitable for larger data.
-- Used for form submission and inserting records.
-- HTTPS should be used to protect sensitive data; POST alone does not provide encryption.
+Data cleaning is used to remove errors and improve data quality. It makes the dataset suitable for analysis.
 
-```java
-URL url = new URL(
-    "https://example.com/api/student");
+Important techniques:
 
-HttpURLConnection connection =
-    (HttpURLConnection) url.openConnection();
+**A. Handling Missing Values**
 
-connection.setRequestMethod("POST");
-connection.setDoOutput(true);
+Missing values occur when some information is not available.
 
-OutputStream os = connection.getOutputStream();
-os.write("name=Rahul&age=20".getBytes());
-os.close();
+Example: If a student's assignment mark is missing, check the original record or fill it using a suitable method such as the median.
+
+```python
+df['Assignment'] = df['Assignment'].fillna(
+    df['Assignment'].median()
+)
 ```
 
-**Uses:** User registration, login form submission, uploading forms, and saving student records.
+**B. Removing Duplicate Values**
 
-### GET vs POST
+Duplicate records contain repeated information. They should be removed.
 
-| GET | POST |
+```python
+df = df.drop_duplicates()
+```
+
+**C. Handling Outliers**
+
+Outliers are unusually high or low values in the dataset.
+
+Example: If most students score between 50 and 90, a mark of 200 may indicate an incorrect entry that needs checking.
+
+**D. Correcting Errors**
+
+Correct invalid values such as attendance above 100% or negative marks.
+
+```python
+print(df.isnull().sum())
+```
+
+**Result:** Data cleaning improves the accuracy and reliability of the dataset.
+
+## 4. Data Transformation
+
+Data transformation converts raw data into a useful format for analysis.
+
+Important techniques:
+
+**A. Normalization:** Converts numerical values into a common range.
+
+**B. Standardization:** Scales data using mean and standard deviation.
+
+**C. Aggregation:** Calculates total or average marks.
+
+**D. Grouping:** Divides students into different performance categories.
+
+**Example:** Group students based on their examination marks.
+
+| Marks | Performance |
 |---|---|
-| Retrieves data | Sends data |
-| Data is in URL | Data is in request body |
-| Used for reading | Commonly used for creating/submitting |
-| URL length is limited | Suitable for larger request data |
+| 80 and above | High |
+| 60–79 | Medium |
+| Below 60 | Low |
 
-**Conclusion:** HTTP GET retrieves information, while HTTP POST sends information to the server.
+**Python Code:**
 
----
+```python
+def result(mark):
+    if mark >= 80:
+        return "High"
+    elif mark >= 60:
+        return "Medium"
+    else:
+        return "Low"
 
-## Q2. Describe the process of consuming HTTP services in Android applications. Explain the steps involved in sending and receiving data from a web server.
-
-### Answer
-**Consuming HTTP services** means communicating with a remote web server or REST API to send and receive data. The response is commonly in **JSON or XML** format.
-
-### Steps
-
-1. **Obtain Internet Permission**
-   Add permission in `AndroidManifest.xml`.
-
-```xml
-<uses-permission
-    android:name="android.permission.INTERNET"/>
+df['Performance'] = df['Exam'].apply(result)
+print(df[['Student_ID', 'Performance']])
 ```
 
-2. **Create the HTTP Request**
+**Result:** Students are divided into High, Medium and Low performance groups.
 
-```java
-URL url = new URL(
-    "https://example.com/api/students");
+## 5. Data Visualization
 
-HttpURLConnection connection =
-    (HttpURLConnection) url.openConnection();
+Data visualization represents data using graphs and charts. It makes information easier to understand and compare.
+
+Important visualization techniques:
+
+### A. Bar Chart
+
+A bar chart is used to compare values between different categories.
+
+**Example:** Compare examination marks of different students.
+
+```python
+import matplotlib.pyplot as plt
+
+plt.bar(df['Student_ID'], df['Exam'])
+plt.xlabel("Students")
+plt.ylabel("Exam Marks")
+plt.title("Student Performance")
+plt.show()
 ```
 
-3. **Select Request Method**
-   - GET – retrieve data.
-   - POST – send new data.
-   - PUT – update data.
-   - DELETE – remove data.
+**Interpretation:** It helps identify students with the highest and lowest marks.
 
-```java
-connection.setRequestMethod("GET");
+### B. Histogram
+
+A histogram displays the distribution of numerical data.
+
+**Example:** Show the distribution of students' examination marks.
+
+```python
+plt.hist(df['Exam'], bins=5)
+plt.xlabel("Exam Marks")
+plt.ylabel("Number of Students")
+plt.title("Distribution of Exam Marks")
+plt.show()
 ```
 
-4. **Send Data (POST)**
+**Interpretation:** It shows how many students scored within different mark ranges.
 
-```java
-connection.setRequestMethod("POST");
-connection.setDoOutput(true);
+### C. Scatter Plot
 
-OutputStream os = connection.getOutputStream();
-os.write("name=Rahul&age=20".getBytes());
-os.close();
+A scatter plot shows the relationship between two numerical variables.
+
+**Example:** Compare attendance percentage and examination marks.
+
+```python
+plt.scatter(df['Attendance'], df['Exam'])
+plt.xlabel("Attendance")
+plt.ylabel("Exam Marks")
+plt.title("Attendance vs Exam Marks")
+plt.show()
 ```
 
-5. **Connect to Server**
+**Interpretation:** It helps identify whether attendance and examination marks have a positive or negative relationship.
 
-```java
-connection.connect();
+### D. Box Plot
+
+A box plot is used to identify outliers and understand the spread of data.
+
+**Example:** Identify unusually high or low examination marks.
+
+```python
+plt.boxplot(df['Exam'])
+plt.title("Box Plot of Exam Marks")
+plt.show()
 ```
 
-6. **Receive Server Response**
+**Interpretation:** It displays the median, quartiles and possible outliers.
 
-```java
-InputStream input = connection.getInputStream();
+### E. Line Chart
+
+A line chart is used to show changes over time.
+
+**Example:** Compare student average marks across different semesters.
+
+```python
+plt.plot([1, 2, 3, 4], [60, 65, 75, 85])
+plt.xlabel("Semester")
+plt.ylabel("Average Marks")
+plt.title("Student Performance Trend")
+plt.show()
 ```
 
-7. **Read the Response**
+**Interpretation:** It shows whether student performance is increasing or decreasing over semesters.
 
-```java
-BufferedReader reader = new BufferedReader(
-    new InputStreamReader(input));
+## 6. Data Analysis and Interpretation
 
-String line;
-while ((line = reader.readLine()) != null) {
-    System.out.println(line);
-}
+Data analysis helps to understand the information and relationships present in a dataset.
+
+There are three main methods:
+
+**A. Univariate Analysis**
+
+It analyses only one variable at a time.
+
+Example: Analyse the examination marks of students to understand their performance.
+
+**B. Bivariate Analysis**
+
+It analyses two variables together.
+
+Example: Compare attendance percentage with examination marks to understand their relationship.
+
+**C. Multivariate Analysis**
+
+It analyses more than two variables together.
+
+Example: Analyse attendance, assignment marks, internal marks and examination marks together.
+
+**Result:** These methods help understand student performance from different perspectives.
+
+## 7. Identifying Patterns, Trends and Outliers
+
+EDA helps to identify important information in the dataset.
+
+- **Patterns:** Repeated relationships in the data. Example: Students with higher attendance generally have higher marks in this sample.
+- **Trends:** Increase or decrease in values over time. Example: Student marks improve across semesters.
+- **Outliers:** Unusually high or low values. Example: A student scoring much lower than the other students.
+- **Relationships:** Connection between two or more variables. Example: Attendance and examination marks.
+
+These findings help the college understand student performance.
+
+## 8. Reporting and Decision-Making
+
+After completing the analysis, the results are presented through reports, graphs and tables.
+
+**Sample Findings:**
+
+1. S104 scored the highest examination mark of 95.
+2. S106 scored the lowest examination mark of 50.
+3. Students with higher attendance generally have higher marks in this sample.
+4. Students with low marks may require additional academic support.
+
+**Decision-Making:**
+
+- Arrange extra coaching classes for low-performing students.
+- Encourage students to attend classes regularly.
+- Conduct additional practice tests.
+- Monitor student performance every semester.
+- Improve teaching methods based on the results.
+
+## 9. EDA Workflow Diagram
+
+Data Collection  
+↓  
+Data Understanding  
+↓  
+Data Cleaning and Preprocessing  
+↓  
+Data Transformation  
+↓  
+Data Visualization  
+↓  
+Data Analysis and Interpretation  
+↓  
+Identifying Patterns and Trends  
+↓  
+Reporting and Decision-Making
+
+## 10. Advantages of EDA
+
+1. Helps to understand the dataset clearly.
+2. Identifies missing values and duplicate records.
+3. Detects outliers and unusual patterns.
+4. Finds relationships between variables.
+5. Makes data easy to understand using graphs.
+6. Improves data quality.
+7. Supports better decision-making.
+
+## Conclusion
+
+Exploratory Data Analysis is an important step in data analysis. It includes data collection, cleaning, transformation, visualization and interpretation. Using the student performance dataset, EDA helps identify patterns, trends and relationships between attendance and examination marks. It also helps the college identify students who need academic support and make better decisions to improve educational performance.
+
+
+# Visualizations in Exploratory Data Analysis (EDA)
+
+## 1. Introduction
+
+Exploratory Data Analysis (EDA) is the process of understanding, summarizing and exploring data before applying statistical or machine learning models.
+
+Data visualization converts raw numerical data into meaningful graphs and charts. It helps identify hidden patterns, trends, relationships, outliers and anomalies quickly.
+
+Therefore, visualizations form the foundation of EDA. However, they should be used together with statistical analysis for accurate conclusions.
+
+**Example:** A college uses graphs to analyse student marks and identify students who score very high or very low marks.
+
+## 2. Importance of Visualizations in EDA
+
+Visualizations help to:
+
+1. Understand the distribution of data.
+2. Detect missing values and data quality issues.
+3. Identify trends and relationships between variables.
+4. Find outliers and unusual observations.
+5. Compare different categories easily.
+6. Support better decision-making before predictive modelling.
+
+## 3. Various Visual Aids and Their Effectiveness
+
+### 1. Histogram
+
+A histogram displays the frequency distribution of numerical data.
+
+**Uses:**
+- Identifies normal or skewed distributions.
+- Shows multiple peaks and gaps in data.
+- Helps identify possible outliers.
+- Understands how data is distributed.
+
+**Example:** A histogram of student marks shows whether most students scored high marks or low marks.
+
+**Python Code:**
+
+```python
+import matplotlib.pyplot as plt
+
+marks = [40, 50, 55, 60, 65, 70, 75, 80, 85, 90]
+
+plt.hist(marks, bins=5)
+plt.xlabel("Student Marks")
+plt.ylabel("Frequency")
+plt.title("Distribution of Student Marks")
+plt.show()
 ```
 
-8. **Parse the Response**
-   Convert received JSON or XML data into usable application data.
+**Effectiveness:** It is useful for understanding the overall distribution of numerical data.
 
-Example JSON:
-```json
-{
-  "id": 101,
-  "name": "Rahul",
-  "age": 20
-}
+### 2. Box Plot
+
+A box plot displays the median, quartiles and Interquartile Range (IQR).
+
+**Uses:**
+- Identifies outliers.
+- Shows the spread of data.
+- Helps identify skewness.
+- Compares different groups.
+
+**Example:** Salary data may contain a few extremely high salaries that appear as outliers in a box plot.
+
+**Python Code:**
+
+```python
+import matplotlib.pyplot as plt
+
+salary = [20000, 25000, 30000, 35000, 40000, 45000, 150000]
+
+plt.boxplot(salary)
+plt.title("Salary Box Plot")
+plt.ylabel("Salary")
+plt.show()
 ```
 
-9. **Handle Exceptions**
-   Common exceptions:
-   - `IOException`
-   - `MalformedURLException`
-   - `SocketTimeoutException`
-   - `UnknownHostException`
+**Effectiveness:** It is very useful for identifying unusually high or low values.
 
-10. **Close Connection**
+### 3. Scatter Plot
 
-```java
-reader.close();
-connection.disconnect();
+A scatter plot displays the relationship between two numerical variables.
+
+**Uses:**
+- Identifies positive correlation.
+- Identifies negative correlation.
+- Shows clusters of data.
+- Detects outliers.
+- Identifies non-linear relationships.
+
+**Example:** A scatter plot of study hours and examination marks usually shows a positive relationship.
+
+**Python Code:**
+
+```python
+import matplotlib.pyplot as plt
+
+hours = [1, 2, 3, 4, 5, 6]
+marks = [35, 45, 55, 65, 75, 90]
+
+plt.scatter(hours, marks)
+plt.xlabel("Study Hours")
+plt.ylabel("Exam Marks")
+plt.title("Study Hours vs Exam Marks")
+plt.show()
 ```
 
-**Conclusion:** HTTP services allow Android apps to exchange data with web servers. Network operations should run on a background thread, not the main UI thread.
+**Effectiveness:** It helps understand the relationship between two variables.
 
-**Key points:** Internet permission, URL, HttpURLConnection, GET/POST, response, JSON/XML, exception handling, disconnect.
+### 4. Line Chart
 
----
+A line chart is best suited for time-series data.
 
-## Q3. Explain Interprocess Communication (IPC) in Android. Describe how a client application communicates with a service using IPC.
+**Uses:**
+- Identifies increasing and decreasing trends.
+- Shows seasonal patterns.
+- Detects sudden changes.
+- Identifies anomalies over time.
 
-### Answer
-**IPC (Interprocess Communication)** allows different Android applications or processes to communicate and exchange data. Android apps run in separate processes, so IPC is needed to share services and information.
+**Example:** A monthly sales graph shows continuous growth or a sudden decline in sales.
 
-### Features of IPC
-- Communication between different applications.
-- Sharing data and services.
-- Uses the **Binder framework**.
-- Supports synchronous and asynchronous communication.
-- Improves code reuse and modularity.
+**Python Code:**
 
-### Client–Service Communication Steps
+```python
+import matplotlib.pyplot as plt
 
-**Step 1: Create a Service**
+months = ['Jan', 'Feb', 'Mar', 'Apr', 'May']
+sales = [100, 150, 180, 130, 220]
 
-```java
-public class MyService extends Service {
-
-    private final IBinder binder = new LocalBinder();
-
-    public class LocalBinder extends Binder {
-        MyService getService() {
-            return MyService.this;
-        }
-    }
-
-    @Override
-    public IBinder onBind(Intent intent) {
-        return binder;
-    }
-
-    public int add(int a, int b) {
-        return a + b;
-    }
-}
+plt.plot(months, sales, marker='o')
+plt.xlabel("Months")
+plt.ylabel("Sales")
+plt.title("Monthly Sales Trend")
+plt.show()
 ```
 
-**Step 2: Define AIDL (for remote services)**
+**Effectiveness:** It clearly shows changes and trends over time.
 
-```java
-interface ICalculator {
-    int add(int a, int b);
-}
+### 5. Bar Chart
+
+A bar chart compares different categories using rectangular bars.
+
+**Uses:**
+- Compares different categories.
+- Identifies highest and lowest values.
+- Helps rank categories.
+- Makes comparison easy.
+
+**Example:** Comparing sales across different regions helps identify the region with the highest sales.
+
+**Python Code:**
+
+```python
+import matplotlib.pyplot as plt
+
+regions = ['Chennai', 'Madurai', 'Coimbatore']
+sales = [500, 300, 400]
+
+plt.bar(regions, sales)
+plt.xlabel("Regions")
+plt.ylabel("Sales")
+plt.title("Region-wise Sales")
+plt.show()
 ```
 
-AIDL defines the methods that a remote client can call.
+**Effectiveness:** It is useful for comparing category-wise data.
 
-**Step 3: Bind the Service**
+### 6. Pie Chart
 
-```java
-Intent intent = new Intent(this, MyService.class);
+A pie chart represents the proportion or percentage of different categories.
 
-bindService(intent, connection, BIND_AUTO_CREATE);
+**Uses:**
+- Shows percentage contribution.
+- Compares parts of a whole.
+- Helps understand category distribution.
+- Suitable when the number of categories is small.
+
+**Example:** A pie chart shows the market share of different mobile brands.
+
+**Python Code:**
+
+```python
+import matplotlib.pyplot as plt
+
+brands = ['Samsung', 'Apple', 'Vivo', 'Others']
+share = [30, 25, 20, 25]
+
+plt.pie(share, labels=brands, autopct='%1.1f%%')
+plt.title("Mobile Brand Market Share")
+plt.show()
 ```
 
-**Step 4: Create ServiceConnection**
+**Effectiveness:** It is useful for understanding percentage contributions of categories.
 
-```java
-private ServiceConnection connection =
-    new ServiceConnection() {
+## 4. Identifying Patterns, Trends, Outliers and Anomalies
 
-    @Override
-    public void onServiceConnected(
-        ComponentName name, IBinder service) {
-        // Service connected
-    }
+### A. Patterns
 
-    @Override
-    public void onServiceDisconnected(ComponentName name) {
-        // Service disconnected
-    }
-};
-```
+Patterns are repeated structures or relationships in data.
 
-**Step 5: Access Service Methods**
+**Example:** Students with higher study hours may generally score higher marks.
 
-For a local service, obtain the service through its Binder and call its method. For a remote AIDL service:
+**Useful graph:** Scatter plot.
 
-```java
-int result = calculator.add(10, 20);
-```
+### B. Trends
 
-**Step 6: Receive Response**
-The service returns the result and the client displays it.
+Trends show an increase or decrease in values over time.
 
-**Step 7: Unbind Service**
+**Example:** Monthly sales may increase continuously during festival seasons.
 
-```java
-unbindService(connection);
-```
+**Useful graph:** Line chart.
 
-**Conclusion:** IPC allows Android processes to communicate using Binder, Messenger, Intents, and AIDL.
+### C. Outliers
 
-**Key points:** IPC, Binder, Service, AIDL, bindService(), ServiceConnection, unbindService().
+Outliers are unusually high or low values compared with other observations.
 
----
+**Example:** If most salaries are between ₹20,000 and ₹50,000, a salary of ₹1,50,000 may appear as an outlier.
 
-## Q4. Describe the implementation of an AIDL Interface in Android. Explain the steps involved in creating and using AIDL services with appropriate code snippets.
+**Useful graphs:** Box plot and scatter plot.
 
-### Answer
-**AIDL (Android Interface Definition Language)** allows one Android application (client) to communicate with another application's service (server). It supports **IPC through the Binder framework**.
+### D. Anomalies
 
-### Features
-- Communication between applications.
-- Remote method calling.
-- Uses Binder.
-- Exchanges data between processes.
-- Useful for sharing services.
+Anomalies are unexpected or unusual changes in data.
 
-### Steps to Implement AIDL
+**Example:** A sudden drop in monthly sales may indicate a problem in the business.
 
-**Step 1: Create AIDL File**
+**Useful graphs:** Line chart, histogram and scatter plot.
 
-Create `ICalculator.aidl` inside the `aidl` folder.
+## 5. Critical Evaluation
 
-```java
-interface ICalculator {
-    int add(int a, int b);
-}
-```
+### Advantages of Visualizations
 
-It defines the methods available to the client.
+1. Easy to understand and interpret.
+2. Detects hidden relationships quickly.
+3. Helps identify unusual values and patterns.
+4. Improves data quality assessment.
+5. Helps choose suitable statistical methods and machine learning models.
+6. Simplifies communication of findings to others.
 
-**Step 2: Implement the Service**
+### Limitations of Visualizations
 
-```java
-public class CalculatorService extends Service {
+1. Wrong chart selection can give misleading results.
+2. Large datasets may produce crowded graphs.
+3. Visualizations alone cannot prove statistical significance or causation.
+4. Incorrect scaling and labelling can affect interpretation.
+5. Some complex relationships may not be visible through simple graphs.
 
-    private final ICalculator.Stub binder =
-        new ICalculator.Stub() {
+Therefore, visualizations should be combined with statistical analysis for accurate results.
 
-        @Override
-        public int add(int a, int b) {
-            return a + b;
-        }
-    };
+## 6. Conclusion
 
-    @Override
-    public IBinder onBind(Intent intent) {
-        return binder;
-    }
-}
-```
-
-**Step 3: Register the Service**
-
-In `AndroidManifest.xml`:
-
-```xml
-<service
-    android:name=".CalculatorService"
-    android:exported="true"/>
-```
-
-**Step 4: Bind the Service from Client**
-
-```java
-Intent intent = new Intent();
-intent.setClassName(
-    "com.example.server",
-    "com.example.server.CalculatorService");
-
-bindService(intent, connection,
-    Context.BIND_AUTO_CREATE);
-```
-
-**Step 5: Create ServiceConnection**
-
-```java
-private ServiceConnection connection =
-    new ServiceConnection() {
-
-    @Override
-    public void onServiceConnected(
-        ComponentName name, IBinder service) {
-        calculator =
-            ICalculator.Stub.asInterface(service);
-    }
-
-    @Override
-    public void onServiceDisconnected(ComponentName name) {
-    }
-};
-```
-
-**Step 6: Call Remote Method**
-
-```java
-int result = calculator.add(10, 20);
-```
-
-The service calculates and returns the result.
-
-**Step 7: Unbind Service**
-
-```java
-unbindService(connection);
-```
-
-**Conclusion:** AIDL defines a common interface and allows client applications to call methods of a remote Android service using Binder.
-
-**Key points:** AIDL file, ICalculator, Stub, Binder, Service, bindService(), remote method, unbindService().
-
----
-
-## Q5. Design an Android application that communicates with a remote web service using HTTP requests. Explain the application architecture with suitable code snippets.
-
-### Answer
-An Android application communicates with a **remote web service or REST API** using HTTP requests. **GET** retrieves data and **POST** sends data. The server usually returns JSON data.
-
-### Application Architecture
-
-**Flow:** Activity (UI) → HTTP Client → REST API / Web Server → Database → JSON Response → Activity
-
-Main components:
-- **Activity (UI):** Accepts input and displays results.
-- **HTTP Client:** Sends GET and POST requests.
-- **Web Service:** Processes requests.
-- **Database:** Stores and retrieves data.
-- **JSON Response:** Sends results to the app.
-
-### Example: Student Information App
-
-Functions:
-- Retrieve student details.
-- Add a student record.
-- Display server data.
-
-**Step 1: Add Internet Permission**
-
-```xml
-<uses-permission
-    android:name="android.permission.INTERNET"/>
-```
-
-**Step 2: Create HTTP GET Request**
-
-```java
-URL url = new URL(
-    "https://example.com/api/student");
-
-HttpURLConnection connection =
-    (HttpURLConnection) url.openConnection();
-
-connection.setRequestMethod("GET");
-```
-
-**Step 3: Read Server Response**
-
-```java
-BufferedReader reader = new BufferedReader(
-    new InputStreamReader(connection.getInputStream()));
-
-String line;
-while ((line = reader.readLine()) != null) {
-    System.out.println(line);
-}
-```
-
-**Step 4: Send HTTP POST Request**
-
-```java
-URL url = new URL(
-    "https://example.com/api/student");
-
-HttpURLConnection connection =
-    (HttpURLConnection) url.openConnection();
-
-connection.setRequestMethod("POST");
-connection.setDoOutput(true);
-
-OutputStream os = connection.getOutputStream();
-os.write("name=Rahul&age=20".getBytes());
-os.close();
-```
-
-**Step 5: Parse JSON Response**
-
-Example:
-```json
-{
-  "id": 101,
-  "name": "Rahul",
-  "age": 20
-}
-```
-The app extracts the values and displays student details.
-
-**Step 6: Handle Exceptions**
-
-```java
-try {
-    // Network operation
-} catch (Exception e) {
-    e.printStackTrace();
-}
-```
-
-Common exceptions: `IOException`, `MalformedURLException`, `SocketTimeoutException`, `UnknownHostException`.
-
-**Step 7: Close Connection**
-
-```java
-connection.disconnect();
-```
-
-**Conclusion:** HTTP requests connect the Android app to a remote server. GET retrieves student details and POST sends new student information.
-
-**Key points:** Client–Server, Activity, HTTP Client, REST API, GET, POST, JSON, Internet permission.
-
----
-
-## Q6. Develop an Android application to implement a Local Service. Explain the lifecycle and communication between the Activity and the Service with code snippets.
-
-### Answer
-A **Local Service** runs in the same application process as the Activity. The Activity communicates with it using a **Binder object**. It is useful for background tasks such as music playback and downloads.
-
-### Lifecycle of Local Service
-
-1. **onCreate()** – Called when the service is created; initializes resources.
-2. **onBind()** – Called when an Activity binds; returns the Binder.
-3. **Service Running** – Performs background work and provides methods.
-4. **onUnbind()** – Called when the client disconnects.
-5. **onDestroy()** – Called when the service is destroyed; releases resources.
-
-### Communication Between Activity and Service
-
-**Step 1: Create Local Service**
-
-```java
-public class MyService extends Service {
-
-    private final IBinder binder = new LocalBinder();
-
-    public class LocalBinder extends Binder {
-        MyService getService() {
-            return MyService.this;
-        }
-    }
-
-    @Override
-    public IBinder onBind(Intent intent) {
-        return binder;
-    }
-
-    public String getMessage() {
-        return "Hello from Local Service";
-    }
-}
-```
-
-**Step 2: Bind Service from Activity**
-
-```java
-Intent intent = new Intent(this, MyService.class);
-
-bindService(intent, connection,
-    Context.BIND_AUTO_CREATE);
-```
-
-**Step 3: Create ServiceConnection**
-
-```java
-private ServiceConnection connection =
-    new ServiceConnection() {
-
-    @Override
-    public void onServiceConnected(
-        ComponentName name, IBinder service) {
-
-        MyService.LocalBinder binder =
-            (MyService.LocalBinder) service;
-
-        myService = binder.getService();
-    }
-
-    @Override
-    public void onServiceDisconnected(ComponentName name) {
-    }
-};
-```
-
-**Step 4: Call Service Method**
-
-```java
-String msg = myService.getMessage();
-textView.setText(msg);
-```
-
-**Step 5: Unbind Service**
-
-```java
-unbindService(connection);
-```
-
-**Conclusion:** A Local Service performs background work within the same app. Binder allows the Activity to call its methods.
-
-**Key points:** Local Service, same process, Binder, onCreate(), onBind(), onUnbind(), onDestroy(), bindService().
-
----
-
-## Q7. Compare HTTP Services, Local Services, and AIDL Services in Android. Justify their usage based on different application scenarios.
-
-### Answer
-Android uses different services based on communication needs.
-
-- **HTTP Service:** Communicates with remote web servers.
-- **Local Service:** Performs background work in the same app.
-- **AIDL Service:** Allows communication between different applications.
-
-### Comparison
-
-| Feature | HTTP Service | Local Service | AIDL Service |
-|---|---|---|---|
-| Purpose | Remote server communication | Background tasks in same app | Communication between apps |
-| Communication | Client–Server | Same app process | IPC |
-| Internet | Required | Not required | Not required |
-| Uses | HTTP GET/POST | Binder object | AIDL + Binder |
-| Performance | Depends on network | Fast | Moderate |
-| Data | JSON/XML | Java objects | Supported AIDL data types |
-| Complexity | Moderate | Simple | Higher |
-
-### 1. HTTP Services
-Used to communicate with remote servers through the Internet.
-
-**Features:**
-- Uses GET and POST.
-- Supports REST APIs.
-- Exchanges JSON/XML data.
-- Requires Internet permission.
-
-**Example:**
-```java
-URL url = new URL(
-    "https://example.com/api/students");
-
-HttpURLConnection connection =
-    (HttpURLConnection) url.openConnection();
-
-connection.setRequestMethod("GET");
-```
-
-**Applications:** Online banking, weather apps, e-commerce, news, food delivery.
-
-### 2. Local Services
-Run inside the same application process. Activities communicate using Binder.
-
-**Features:**
-- No Internet required.
-- Fast communication.
-- Easy to implement.
-- Suitable for background tasks.
-
-**Example:**
-```java
-Intent intent = new Intent(this, MyService.class);
-
-bindService(intent, connection,
-    Context.BIND_AUTO_CREATE);
-```
-
-**Applications:** Music player, file download, database operations, sensor monitoring.
-
-### 3. AIDL Services
-Used when different Android applications need to communicate.
-
-**Features:**
-- Supports IPC.
-- Uses Binder framework.
-- Requires an AIDL interface.
-- Supports remote method calls.
-
-**Example:**
-```java
-interface ICalculator {
-    int add(int a, int b);
-}
-```
-
-Client call:
-```java
-int result = calculator.add(10, 20);
-```
-
-**Applications:** Shared calculator service, services used by multiple apps.
-
-### Suitable Scenarios
-
-1. **Online Shopping App – HTTP Service**
-   - Retrieves products from a server.
-   - Sends orders using POST.
-   - Needs Internet.
-
-2. **Music Player – Local Service**
-   - Plays music in the background.
-   - Activity communicates using Binder.
-   - Runs in the same process.
-
-3. **Calculator Shared by Multiple Apps – AIDL Service**
-   - Multiple apps access one service.
-   - Uses Binder IPC.
-   - Supports code reuse.
-
-**Conclusion:** Use HTTP for remote communication, Local Service for tasks within one app, and AIDL for communication between apps.
-
-**Key points:** HTTP – Internet; Local – same app; AIDL – different apps; Binder; IPC.
-
----
-
-## Q8. Write a code for the basic pattern for opening an internet data stream in Android.
-
-### Answer
-An **Internet data stream** is used to receive data from a web server. Android uses `URL`, `HttpURLConnection`, `InputStream`, and `BufferedReader` to open and read the data.
-
-### Java Code
-
-```java
-import java.io.*;
-import java.net.*;
-
-public class HttpExample {
-
-    public static void main(String[] args) {
-        try {
-            // 1. Create URL
-            URL url = new URL("https://example.com");
-
-            // 2. Open connection
-            HttpURLConnection connection =
-                (HttpURLConnection) url.openConnection();
-
-            // 3. Set request method
-            connection.setRequestMethod("GET");
-
-            // 4. Open input stream
-            InputStream inputStream =
-                connection.getInputStream();
-
-            // 5. Read data
-            BufferedReader reader = new BufferedReader(
-                new InputStreamReader(inputStream));
-
-            String line;
-            while ((line = reader.readLine()) != null) {
-                System.out.println(line);
-            }
-
-            // 6. Close resources
-            reader.close();
-            inputStream.close();
-            connection.disconnect();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-}
-```
-
-### Steps
-1. Create a URL object.
-2. Open an `HttpURLConnection`.
-3. Set the request method (GET or POST).
-4. Open the input stream using `getInputStream()`.
-5. Read data using `BufferedReader`.
-6. Close the stream and disconnect.
-
-**Conclusion:** The input stream reads data from the Internet, and BufferedReader reads it line by line.
-
-**Key points:** URL, HttpURLConnection, GET, InputStream, BufferedReader, close, disconnect.
-
----
-
-## Q9. How to connect to the Internet Resources in Android?
-
-### Answer
-Connecting to Internet resources allows an Android application to communicate with **web servers, REST APIs, and cloud services** using HTTP or HTTPS.
-
-### Steps
-
-**Step 1: Add Internet Permission**
-
-In `AndroidManifest.xml`:
-
-```xml
-<uses-permission
-    android:name="android.permission.INTERNET"/>
-```
-
-**Step 2: Create URL Object**
-
-```java
-URL url = new URL("https://example.com");
-```
-
-**Step 3: Open HTTP Connection**
-
-```java
-HttpURLConnection connection =
-    (HttpURLConnection) url.openConnection();
-```
-
-**Step 4: Set Request Method**
-
-```java
-connection.setRequestMethod("GET");
-```
-
-or
-
-```java
-connection.setRequestMethod("POST");
-```
-
-**Step 5: Connect to Server**
-
-```java
-connection.connect();
-```
-
-**Step 6: Read Server Response**
-
-```java
-BufferedReader reader = new BufferedReader(
-    new InputStreamReader(connection.getInputStream()));
-
-String line;
-while ((line = reader.readLine()) != null) {
-    System.out.println(line);
-}
-```
-
-**Step 7: Close Connection**
-
-```java
-reader.close();
-connection.disconnect();
-```
-
-**Conclusion:** Android connects to Internet resources using Internet permission, URL, HttpURLConnection, and input streams.
-
-**Key points:** INTERNET permission, URL, HttpURLConnection, GET/POST, response, disconnect.
-
----
-
-## Q10. How to make the HTTP GET request to the server in Android with a suitable example?
-
-### Answer
-An **HTTP GET request** is used to retrieve data from a web server without modifying the server's data. Android commonly uses `HttpURLConnection` to send GET requests and receive responses.
-
-### Steps
-
-1. **Add Internet Permission**
-
-```xml
-<uses-permission
-    android:name="android.permission.INTERNET"/>
-```
-
-2. **Create URL**
-
-```java
-URL url = new URL(
-    "https://example.com/api/students");
-```
-
-3. **Open HTTP Connection**
-
-```java
-HttpURLConnection connection =
-    (HttpURLConnection) url.openConnection();
-```
-
-4. **Set Request Method**
-
-```java
-connection.setRequestMethod("GET");
-```
-
-5. **Connect to Server**
-
-```java
-connection.connect();
-```
-
-6. **Read Server Response**
-
-```java
-BufferedReader reader = new BufferedReader(
-    new InputStreamReader(connection.getInputStream()));
-
-String line;
-while ((line = reader.readLine()) != null) {
-    System.out.println(line);
-}
-
-reader.close();
-connection.disconnect();
-```
-
-### Complete Example
-
-```java
-import java.io.*;
-import java.net.*;
-
-public class HttpGetExample {
-
-    public static void main(String[] args) {
-        try {
-            URL url = new URL(
-                "https://example.com/api/students");
-
-            HttpURLConnection connection =
-                (HttpURLConnection) url.openConnection();
-
-            connection.setRequestMethod("GET");
-            connection.connect();
-
-            BufferedReader reader = new BufferedReader(
-                new InputStreamReader(
-                    connection.getInputStream()));
-
-            String line;
-            while ((line = reader.readLine()) != null) {
-                System.out.println(line);
-            }
-
-            reader.close();
-            connection.disconnect();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-}
-```
-
-### Working
-1. App creates a URL.
-2. Opens HttpURLConnection.
-3. Sets GET method.
-4. Sends request to server.
-5. Server processes the request.
-6. Server returns JSON/XML response.
-7. App reads and displays data.
-8. Connection is closed.
-
-**Conclusion:** HTTP GET retrieves information from a server using HttpURLConnection and an input stream.
-
-**Key points:** GET, URL, HttpURLConnection, connect(), getInputStream(), BufferedReader, disconnect().
-
----
-
-## QUICK REVISION – UNIT II PART C
-
-| Q.No. | Topic | Important keywords |
-|---|---|---|
-| 1 | HTTP Architecture, GET and POST | HTTP, Request, Response, GET, POST |
-| 2 | Consuming HTTP Services | URL, HttpURLConnection, JSON, XML |
-| 3 | IPC | Binder, Service, AIDL, bindService |
-| 4 | AIDL Implementation | AIDL file, Stub, Binder, ServiceConnection |
-| 5 | App with Remote Web Service | Client–Server, REST API, GET, POST |
-| 6 | Local Service | onCreate, onBind, Binder, onDestroy |
-| 7 | HTTP vs Local vs AIDL | Internet, same process, IPC |
-| 8 | Opening Internet Data Stream | InputStream, BufferedReader |
-| 9 | Connecting to Internet | INTERNET permission, URL, connection |
-| 10 | HTTP GET Request | GET, HttpURLConnection, response |
-
-### Important methods to remember
-
-| Method / Class | Purpose |
-|---|---|
-| `URL` | Specifies web address |
-| `HttpURLConnection` | Opens HTTP connection |
-| `setRequestMethod()` | Sets GET or POST |
-| `getOutputStream()` | Sends data |
-| `getInputStream()` | Receives data |
-| `BufferedReader` | Reads response |
-| `disconnect()` | Closes connection |
-| `bindService()` | Connects Activity to Service |
-| `onBind()` | Returns Binder |
-| `unbindService()` | Disconnects from Service |
-| `ServiceConnection` | Handles service connection callbacks |
-| `ICalculator.Stub` | Implements AIDL methods |
-
-### Exam writing tip
-For a 12-mark answer, write:
-1. **Introduction / Definition**
-2. **Architecture or working steps**
-3. **Important features**
-4. **Suitable code snippets**
-5. **Applications / conclusion**
-
-Underline important terms such as **HTTP, GET, POST, IPC, Binder, AIDL, Local Service, HttpURLConnection**. For network code in a real Android app, run network operations on a background thread and handle errors.
-
----
-**END OF UNIT II – PART C**
+Visualizations are the foundation of Exploratory Data Analysis because they provide an easy understanding of datasets. Histograms, box plots, scatter plots, line charts, bar charts and pie charts help identify patterns, trends, outliers and anomalies efficiently. However, they should not be used alone. Combining visual exploration with statistical analysis provides accurate insights and supports better decision-making in data science.
